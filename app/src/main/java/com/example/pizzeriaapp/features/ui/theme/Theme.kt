@@ -1,6 +1,5 @@
-package com.example.pizzeriaapp.ui.theme
+package com.example.pizzeriaapp.features.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
