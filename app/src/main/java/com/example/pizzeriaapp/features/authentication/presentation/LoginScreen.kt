@@ -4,7 +4,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pizzeriaapp.R
+import com.example.pizzeriaapp.features.authentication.presentation.common.CustomTextField
+import com.example.pizzeriaapp.features.authentication.presentation.common.shimmerEffect
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.getGradientColors
 
@@ -37,7 +38,7 @@ import com.example.pizzeriaapp.util.Constants.getGradientColors
 fun LoginScreen() {
 
     val gradient = getGradientColors()
-    var text: String = ""
+    var text: String = "cxv"
 
     Box(
         modifier = Modifier
@@ -67,96 +68,26 @@ fun LoginScreen() {
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(20.dp))
-                Box(
-                    modifier = Modifier
-                        .height(36.dp)
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .border(
-                            width = 0.6.dp,
-                            color = Color.Gray,
-                            shape = MaterialTheme.shapes.medium
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BasicTextField(
-                        value = text,
-                        onValueChange = { },
-                        textStyle = LocalTextStyle.current.copy(
-                            color = if (text.isNotEmpty())
-                                colorResource(R.color.mainTextColor)
-                            else
-                                Color.Black.copy(alpha = 0.4f),
-                            fontSize = MaterialTheme.typography.titleSmall.fontSize,
-                        ),
-                        decorationBox = { innerTextField ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 8.dp),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                if (text.isEmpty()) {
-                                    Text(
-                                        text = "Email",
-                                        color = Color.Black.copy(alpha = 0.4f),
-                                        fontSize = MaterialTheme.typography.titleSmall.fontSize
-                                    )
-                                }
-                                innerTextField()
-                            }
-                        }
-                    )
-                }
-
+                CustomTextField(
+                    text = text,
+                    height = 40.dp,
+                    placeholder = "Email",
+                    enablePlaceholder = true,
+                    onValueChange = {}
+                )
                 Spacer(modifier = Modifier.height(10.dp))
-                Box(
-                    modifier = Modifier
-                        .height(36.dp)
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .border(
-                            width = 0.6.dp,
-                            color = Color.Gray,
-                            shape = MaterialTheme.shapes.medium
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BasicTextField(
-                        value = text,
-                        onValueChange = {},
-                        textStyle = LocalTextStyle.current.copy(
-                            color = if(text.isNotEmpty())
-                                colorResource(R.color.mainTextColor)
-                            else
-                                Color.Black.copy(alpha = 0.4f),
-                            fontSize = MaterialTheme.typography.titleSmall.fontSize
-                        ),
-                        decorationBox = { innerTextField ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 8.dp),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                if (text.isEmpty()) {
-                                    Text(
-                                        text = "Пароль",
-                                        color = Color.Black.copy(alpha = 0.4f),
-                                        fontSize = MaterialTheme.typography.titleSmall.fontSize
-                                    )
-                                }
-                                innerTextField()
-                            }
-
-                        }
-                    )
-                }
+                CustomTextField(
+                    text = text,
+                    height = 40.dp,
+                    placeholder = "Пароль",
+                    enablePlaceholder = true,
+                    onValueChange = {}
+                )
                 Spacer(modifier = Modifier.height(10.dp))
                 Button(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(40.dp),
+                        .height(45.dp),
                     shape = MaterialTheme.shapes.large,
                     colors = ButtonColors(
                         containerColor = colorResource(R.color.mainTextColor),
