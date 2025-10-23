@@ -48,7 +48,7 @@ fun LoginScreen() {
     ) {
         Card(
             modifier = Modifier
-                .fillMaxWidth(0.8f)
+                .fillMaxWidth(0.75f)
                 .wrapContentHeight(),
             shape = MaterialTheme.shapes.extraLarge,
             elevation = CardDefaults.cardElevation(20.dp),
