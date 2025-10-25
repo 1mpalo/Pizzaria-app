@@ -17,4 +17,5 @@ object Constants {
         return listOf(color1,color2,color3)
     }
 
+    const val DATA_STORE = "data-store"
 }

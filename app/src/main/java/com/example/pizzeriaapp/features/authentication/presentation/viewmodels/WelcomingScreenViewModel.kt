@@ -1,4 +1,4 @@
-package com.example.pizzeriaapp.features.authentication.viewmodels
+package com.example.pizzeriaapp.features.authentication.presentation.viewmodels
 
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
