@@ -31,13 +31,16 @@ import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.getGradientColors
 
 @Composable
-fun WelcomingScreen() {
+fun WelcomingScreen(
+    event: (WelcomingScreenEvents) -> Unit
+) {
 
     val gradient = getGradientColors()
 
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .shimmerEffect(gradient),
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .shimmerEffect(gradient),
         contentAlignment = Alignment.Center
     ) {
         Card(
@@ -87,7 +90,7 @@ fun WelcomingScreen() {
                             disabledContentColor = colorResource(R.color.mainTextColor),
                             disabledContainerColor = colorResource(R.color.mainTextColor)
                         ),
-                        onClick = {}
+                        onClick = {event(WelcomingScreenEvents.OnLoginClicked)}
                     ) {
                         Box(modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center) {
@@ -104,7 +107,7 @@ fun WelcomingScreen() {
                             .fillMaxWidth()
                             .weight(0.4f),
                         shape = MaterialTheme.shapes.large,
-                        onClick = {}
+                        onClick = {event(WelcomingScreenEvents.OnRegisterClicked)}
                     ) {
                         Box(modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center) {
@@ -126,6 +129,6 @@ fun WelcomingScreen() {
 @Preview
 private fun WelcomingScreenPreview(){
     PizzeriaAppTheme {
-        WelcomingScreen()
+
     }
 }
