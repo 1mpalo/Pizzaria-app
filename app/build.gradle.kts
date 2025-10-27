@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.hiltAndroid)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
-    //alias(libs.plugins.googleServices)
+    alias(libs.plugins.googleServices)
     alias(libs.plugins.crashlytics)
 }
 
@@ -90,5 +90,9 @@ dependencies {
 
     // Splash Screen
     implementation(libs.androidx.core.splashcreen)
+
+    //Google services
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth.ktx)
 
 }

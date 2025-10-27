@@ -7,7 +7,6 @@ import com.example.pizzeriaapp.features.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 
 
-@HiltViewModel
 class WelcomingScreenViewModel () : ViewModel() {
 
     fun onEvent(events: WelcomingScreenEvents, backStack: SnapshotStateList<Screen>) {

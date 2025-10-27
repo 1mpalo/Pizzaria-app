@@ -19,15 +19,18 @@ kotlinxSerializationJson = "1.9.0"
 hilt = "2.57.1"
 ksp = "2.2.0-2.0.2"
 jetbrainsKotlinJvm = "2.2.20"
-gms = "4.4.3"
+gmsGoogleServices = "4.4.4"
 crashlytics = "3.0.6"
 daggerHilt = "2.57.1"
 daggerHiltCompiler = "2.57.1"
 dataStore = "1.1.7"
 splashScreen = "1.0.1"
+firebaseBom = "33.3.0"
 
 
 [libraries]
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx" }
 androidx-adaptive = { module = "androidx.compose.material3.adaptive:adaptive", version.ref = "material3AdaptiveNav3" }
 androidx-adaptive-layout = { module = "androidx.compose.material3.adaptive:adaptive-layout", version.ref = "material3AdaptiveNav3" }
 androidx-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation", version.ref = "material3AdaptiveNav3" }
@@ -65,5 +68,6 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrainsKotlinJvm" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-googleServices = { id = "com.google.gms.google-services", version.ref = "gms"}
+googleServices = { id = "com.google.gms.google-services", version.ref = "gmsGoogleServices"}
 crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlytics"}
+

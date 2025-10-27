@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "16169752417",
+    "firebase_url": "https://furnella-46cj2b-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "furnella-46cj2b",
+    "storage_bucket": "furnella-46cj2b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16169752417:android:80710ccc6da9ac4fe45720",
+        "android_client_info": {
+          "package_name": "com.mycompany.furnella"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2OKL-KjBCXfT6m4cn6vr0uMTKg_ik9ek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
