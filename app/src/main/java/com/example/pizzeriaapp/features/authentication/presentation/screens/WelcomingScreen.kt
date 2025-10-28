@@ -1,4 +1,4 @@
-package com.example.pizzeriaapp.features.authentication.presentation
+package com.example.pizzeriaapp.features.authentication.presentation.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.example.pizzeriaapp.R
+import com.example.pizzeriaapp.features.authentication.presentation.WelcomingScreenEvents
 import com.example.pizzeriaapp.features.authentication.presentation.common.shimmerEffect
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.getGradientColors

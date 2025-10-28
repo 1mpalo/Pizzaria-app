@@ -6,6 +6,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthEmailException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,9 +39,9 @@ class AuthRepositoryImplementation(
 
             return result
 
-        } catch (e: FirebaseAuthInvalidUserException) {
-            return Result.failure(e)
         } catch (e: FirebaseAuthInvalidCredentialsException) {
+            return Result.failure(e)
+        } catch (e: FirebaseAuthUserCollisionException) {
             return Result.failure(e)
         } catch (e: Exception) {
             if(e is PendingIntent.CanceledException) throw e
@@ -65,6 +66,8 @@ class AuthRepositoryImplementation(
         } catch (e: FirebaseAuthInvalidUserException) {
             return Result.failure(e)
         } catch (e: FirebaseAuthInvalidCredentialsException) {
+            return Result.failure(e)
+        } catch (e: FirebaseAuthUserCollisionException) {
             return Result.failure(e)
         } catch (e: Exception) {
             if(e is PendingIntent.CanceledException) throw e

@@ -33,7 +33,7 @@ fun CustomTextField(
     placeholder: String,
     enablePlaceholder: Boolean,
     fontSize: TextUnit = MaterialTheme.typography.titleSmall.fontSize,
-    onValueChange: () -> Unit
+    onValueChange: (String) -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -49,7 +49,7 @@ fun CustomTextField(
     ) {
         BasicTextField(
             value = text,
-            onValueChange = {onValueChange()},
+            onValueChange = {onValueChange(it)},
             textStyle = LocalTextStyle.current.copy(
                 color = if(text.isNotEmpty())
                     colorResource(R.color.mainTextColor)

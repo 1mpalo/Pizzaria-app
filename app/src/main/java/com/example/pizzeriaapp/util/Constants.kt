@@ -18,4 +18,7 @@ object Constants {
     }
 
     const val DATA_STORE = "data-store"
+
+    //Core State
+    const val USERNAME = "username"
 }
