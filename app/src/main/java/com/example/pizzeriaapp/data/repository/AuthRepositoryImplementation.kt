@@ -67,8 +67,6 @@ class AuthRepositoryImplementation(
             return Result.failure(e)
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             return Result.failure(e)
-        } catch (e: FirebaseAuthUserCollisionException) {
-            return Result.failure(e)
         } catch (e: Exception) {
             if(e is PendingIntent.CanceledException) throw e
             return Result.failure(e)

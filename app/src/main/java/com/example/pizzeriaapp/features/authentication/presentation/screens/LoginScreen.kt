@@ -1,5 +1,6 @@
 package com.example.pizzeriaapp.features.authentication.presentation.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,26 +16,45 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pizzeriaapp.R
+import com.example.pizzeriaapp.features.authentication.presentation.AuthState
+import com.example.pizzeriaapp.features.authentication.presentation.LoginScreenEvents
 import com.example.pizzeriaapp.features.authentication.presentation.common.CustomTextField
 import com.example.pizzeriaapp.features.authentication.presentation.common.shimmerEffect
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.getGradientColors
+import kotlinx.coroutines.flow.Flow
 
 
 @Composable
-fun LoginScreen() {
+fun LoginScreen(
+    state: AuthState,
+    event: (LoginScreenEvents) -> Unit,
+    toastFlow: Flow<String>
+) {
 
     val gradient = getGradientColors()
-    var text: String = "cxv"
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        toastFlow.collect { message ->
+            Toast.makeText(
+                context,
+                message,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -65,19 +85,19 @@ fun LoginScreen() {
                 )
                 Spacer(modifier = Modifier.height(20.dp))
                 CustomTextField(
-                    text = text,
+                    text = state.email,
                     height = 40.dp,
                     placeholder = "Email",
                     enablePlaceholder = true,
-                    onValueChange = {}
+                    onValueChange = { event(LoginScreenEvents.OnEmailChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 CustomTextField(
-                    text = text,
+                    text = state.password,
                     height = 40.dp,
                     placeholder = "Пароль",
                     enablePlaceholder = true,
-                    onValueChange = {}
+                    onValueChange = { event(LoginScreenEvents.OnPasswordChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Button(
@@ -91,7 +111,7 @@ fun LoginScreen() {
                         disabledContentColor = colorResource(R.color.mainTextColor),
                         disabledContainerColor = colorResource(R.color.mainTextColor)
                     ),
-                    onClick = {}
+                    onClick = { event(LoginScreenEvents.OnLoginButtonClicked) }
                 ) {
                     Box(modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center) {
@@ -111,6 +131,6 @@ fun LoginScreen() {
 @Preview
 fun LoginScreenPreview() {
     PizzeriaAppTheme {
-        LoginScreen()
+
     }
 }

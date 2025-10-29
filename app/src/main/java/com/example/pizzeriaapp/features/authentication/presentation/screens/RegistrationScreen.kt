@@ -43,7 +43,7 @@ fun RegistrationScreen(
     toastFlow: Flow<String>
 ) {
 
-    val colors = getGradientColors()
+    val gradient = getGradientColors()
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
@@ -59,7 +59,7 @@ fun RegistrationScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .shimmerEffect(colors),
+            .shimmerEffect(gradient),
         contentAlignment = Alignment.Center
     ) {
         Card(
@@ -89,7 +89,7 @@ fun RegistrationScreen(
                     height = 40.dp,
                     placeholder = "Имя",
                     enablePlaceholder = true,
-                    onValueChange = { event(RegistrationScreenEvents.onUsernameChange(it)) }
+                    onValueChange = { event(RegistrationScreenEvents.OnUsernameChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 CustomTextField(
@@ -97,7 +97,7 @@ fun RegistrationScreen(
                     height = 40.dp,
                     placeholder = "Email",
                     enablePlaceholder = true,
-                    onValueChange = { event(RegistrationScreenEvents.onEmailChange(it)) }
+                    onValueChange = { event(RegistrationScreenEvents.OnEmailChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 CustomTextField(
@@ -105,7 +105,7 @@ fun RegistrationScreen(
                     height = 40.dp,
                     placeholder = "Пароль",
                     enablePlaceholder = true,
-                    onValueChange = { event(RegistrationScreenEvents.onPasswordChange(it)) }
+                    onValueChange = { event(RegistrationScreenEvents.OnPasswordChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Button(
@@ -119,7 +119,7 @@ fun RegistrationScreen(
                         disabledContentColor = colorResource(R.color.mainTextColor),
                         disabledContainerColor = colorResource(R.color.mainTextColor)
                     ),
-                    onClick = { event(RegistrationScreenEvents.onRegistrationButtonClicked) }
+                    onClick = { event(RegistrationScreenEvents.OnRegistrationButtonClicked) }
                 ) {
                     Box(modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center) {

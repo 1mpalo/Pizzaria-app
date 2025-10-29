@@ -31,19 +31,19 @@ class RegistrationScreenViewModel @Inject constructor(
 
     fun onEvent(event: RegistrationScreenEvents) {
         when(event) {
-            is RegistrationScreenEvents.onUsernameChange -> {
+            is RegistrationScreenEvents.OnUsernameChange -> {
                 onUsernameChange(username = event.username)
             }
 
-            is RegistrationScreenEvents.onEmailChange -> {
+            is RegistrationScreenEvents.OnEmailChange -> {
                 onEmailChange(email = event.email)
             }
 
-            is RegistrationScreenEvents.onPasswordChange -> {
+            is RegistrationScreenEvents.OnPasswordChange -> {
                 onPasswordChange(password = event.password)
             }
 
-            is RegistrationScreenEvents.onRegistrationButtonClicked -> {
+            is RegistrationScreenEvents.OnRegistrationButtonClicked -> {
                 onRegistrationClicked()
             }
         }
