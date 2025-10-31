@@ -51,7 +51,7 @@ fun LoginScreen(
             Toast.makeText(
                 context,
                 message,
-                Toast.LENGTH_LONG
+                Toast.LENGTH_SHORT
             ).show()
         }
     }
@@ -89,6 +89,7 @@ fun LoginScreen(
                     height = 40.dp,
                     placeholder = "Email",
                     enablePlaceholder = true,
+                    singleLine = true,
                     onValueChange = { event(LoginScreenEvents.OnEmailChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -97,6 +98,7 @@ fun LoginScreen(
                     height = 40.dp,
                     placeholder = "Пароль",
                     enablePlaceholder = true,
+                    singleLine = true,
                     onValueChange = { event(LoginScreenEvents.OnPasswordChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))

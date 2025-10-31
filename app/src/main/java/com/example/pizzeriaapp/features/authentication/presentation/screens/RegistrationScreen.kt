@@ -51,7 +51,7 @@ fun RegistrationScreen(
             Toast.makeText(
                 context,
                 message,
-                Toast.LENGTH_LONG
+                Toast.LENGTH_SHORT
             ).show()
         }
     }
@@ -89,6 +89,7 @@ fun RegistrationScreen(
                     height = 40.dp,
                     placeholder = "Имя",
                     enablePlaceholder = true,
+                    singleLine = true,
                     onValueChange = { event(RegistrationScreenEvents.OnUsernameChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -97,6 +98,7 @@ fun RegistrationScreen(
                     height = 40.dp,
                     placeholder = "Email",
                     enablePlaceholder = true,
+                    singleLine = true,
                     onValueChange = { event(RegistrationScreenEvents.OnEmailChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -105,6 +107,7 @@ fun RegistrationScreen(
                     height = 40.dp,
                     placeholder = "Пароль",
                     enablePlaceholder = true,
+                    singleLine = true,
                     onValueChange = { event(RegistrationScreenEvents.OnPasswordChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))

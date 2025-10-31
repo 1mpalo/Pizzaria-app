@@ -1,17 +1,21 @@
 package com.example.pizzeriaapp.features.authentication.presentation.viewmodels
 
 import android.util.Log
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
 import com.example.pizzeriaapp.features.authentication.presentation.AuthState
 import com.example.pizzeriaapp.features.authentication.presentation.RegistrationScreenEvents
+import com.example.pizzeriaapp.features.navigation.Screen
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -26,10 +30,10 @@ class RegistrationScreenViewModel @Inject constructor(
     private var _authState = MutableStateFlow(AuthState())
     var authState = _authState.asStateFlow()
 
-    private var _toastFlow = MutableStateFlow(String())
-    var toastFlow = _toastFlow.asStateFlow()
+    private val _toastFlow = MutableSharedFlow<String>(replay = 0)
+    val toastFlow = _toastFlow.asSharedFlow()
 
-    fun onEvent(event: RegistrationScreenEvents) {
+    fun onEvent(event: RegistrationScreenEvents, backStack: SnapshotStateList<Screen>) {
         when(event) {
             is RegistrationScreenEvents.OnUsernameChange -> {
                 onUsernameChange(username = event.username)
@@ -44,7 +48,7 @@ class RegistrationScreenViewModel @Inject constructor(
             }
 
             is RegistrationScreenEvents.OnRegistrationButtonClicked -> {
-                onRegistrationClicked()
+                onRegistrationClicked(backStack)
             }
         }
     }
@@ -61,29 +65,28 @@ class RegistrationScreenViewModel @Inject constructor(
         _authState.value = _authState.value.copy(password = password)
     }
 
-    private fun onRegistrationClicked() {
+    private fun onRegistrationClicked(backStack: SnapshotStateList<Screen>) {
         viewModelScope.launch {
-
             if(isPasswordSuitable(authState.value.password)) {
                 val result = firebaseUseCases.register(
                     username = authState.value.username,
                     email = authState.value.email,
                     password = authState.value.password
                 )
-
-                errorHandling(result)
-
+                errorHandling(result,backStack)
             } else {
                 _toastFlow.emit("Пароль должен содержать минимум 6 символов")
             }
         }
     }
 
-    private suspend fun errorHandling(result: Result<Boolean>) {
+    private suspend fun errorHandling(result: Result<Boolean>,backStack: SnapshotStateList<Screen>) {
         when {
             result.isSuccess -> {
                 _toastFlow.emit("Добро пожаловать")
                 coreStateUseCases.setUsername(authState.value.username)
+                backStack.clear()
+                backStack.add(Screen.HomeScreen)
             }
             result.isFailure -> {
                 val exception = result.exceptionOrNull()

@@ -33,6 +33,7 @@ fun CustomTextField(
     placeholder: String,
     enablePlaceholder: Boolean,
     fontSize: TextUnit = MaterialTheme.typography.titleSmall.fontSize,
+    singleLine: Boolean = false,
     onValueChange: (String) -> Unit
 ) {
     Box(
@@ -57,6 +58,7 @@ fun CustomTextField(
                     Color.Black.copy(alpha = 0.4f),
                 fontSize = fontSize
             ),
+            singleLine = singleLine,
             decorationBox = { innerTextField ->
                 Box(
                     modifier = Modifier

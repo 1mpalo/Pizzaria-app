@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     // Dependency Injection
+    implementation(libs.hilt.navigation.compose)
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
 

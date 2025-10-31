@@ -1,0 +1,66 @@
+package com.example.pizzeriaapp.features.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import com.example.pizzeriaapp.HomeScreen
+import com.example.pizzeriaapp.features.authentication.presentation.WelcomingScreenEvents
+import com.example.pizzeriaapp.features.authentication.presentation.screens.LoginScreen
+import com.example.pizzeriaapp.features.authentication.presentation.screens.RegistrationScreen
+import com.example.pizzeriaapp.features.authentication.presentation.screens.WelcomingScreen
+import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.LoginScreenViewModel
+import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.RegistrationScreenViewModel
+import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.WelcomingScreenViewModel
+
+@Composable
+fun NavGraph(startDestination: Screen) {
+
+    val backStack = remember {
+        mutableStateListOf<Screen>(startDestination)
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryProvider = entryProvider {
+            entry<Screen.WelcomingScreen> {
+                val viewModel: WelcomingScreenViewModel = hiltViewModel()
+                WelcomingScreen(
+                    event = { viewModel.onEvent(events = it,backStack) }
+                )
+            }
+
+            entry<Screen.RegistrationScreen> {
+                val viewModel: RegistrationScreenViewModel = hiltViewModel()
+                val state by viewModel.authState.collectAsState()
+                val toastFlow = viewModel.toastFlow
+                RegistrationScreen(
+                    state = state,
+                    event = { viewModel.onEvent(event = it,backStack) },
+                    toastFlow = toastFlow
+                )
+            }
+
+            entry<Screen.LoginScreen> {
+                val viewModel: LoginScreenViewModel = hiltViewModel()
+                val state by viewModel.state.collectAsState()
+                val toastFloat = viewModel.toastFlow
+                LoginScreen(
+                    state = state,
+                    event = { viewModel.onEvent(event = it, backStack) },
+                    toastFlow = toastFloat
+                )
+            }
+
+            entry<Screen.HomeScreen> {
+                HomeScreen()
+            }
+        }
+    )
+
+}

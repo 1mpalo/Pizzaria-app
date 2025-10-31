@@ -5,14 +5,15 @@ import androidx.lifecycle.ViewModel
 import com.example.pizzeriaapp.features.authentication.presentation.WelcomingScreenEvents
 import com.example.pizzeriaapp.features.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
+import jakarta.inject.Inject
 
-
-class WelcomingScreenViewModel () : ViewModel() {
+@HiltViewModel
+class WelcomingScreenViewModel @Inject constructor() : ViewModel() {
 
     fun onEvent(events: WelcomingScreenEvents, backStack: SnapshotStateList<Screen>) {
         when(events) {
             WelcomingScreenEvents.OnLoginClicked -> {
-                backStack.add(Screen.WelcomingScreen)
+                backStack.add(Screen.LoginScreen)
             }
 
             WelcomingScreenEvents.OnRegisterClicked -> {
