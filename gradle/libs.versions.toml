@@ -27,7 +27,7 @@ dataStore = "1.1.7"
 splashScreen = "1.0.1"
 firebaseBom = "33.3.0"
 hiltNavigation = "1.2.0"
-
+iconsCore = "1.7.8"
 
 [libraries]
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
@@ -59,7 +59,8 @@ hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", ve
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigation" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "dataStore" }
 androidx-core-splashcreen = { module = "androidx.core:core-splashscreen", version.ref = "splashScreen"}
-
+androidx-compose-icons = { module = "androidx.compose.material:material-icons-core", version.ref = "iconsCore"}
+androidx-compose-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "iconsCore"}
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

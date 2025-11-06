@@ -25,9 +25,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.authentication.presentation.WelcomingScreenEvents
 import com.example.pizzeriaapp.features.authentication.presentation.common.shimmerEffect
+import com.example.pizzeriaapp.features.common.CustomButton
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.getGradientColors
 
@@ -80,33 +82,17 @@ fun WelcomingScreen(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Button(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(0.4f),
+                    CustomButton(
+                        modifier = Modifier.weight(0.45f),
+                        text = "Войти",
                         shape = MaterialTheme.shapes.large,
-                        colors = ButtonColors(
-                            containerColor = colorResource(R.color.mainTextColor),
-                            contentColor = colorResource(R.color.mainTextColor),
-                            disabledContentColor = colorResource(R.color.mainTextColor),
-                            disabledContainerColor = colorResource(R.color.mainTextColor)
-                        ),
-                        onClick = {event(WelcomingScreenEvents.OnLoginClicked)}
-                    ) {
-                        Box(modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center) {
-                            Text(
-                                text = "Войти",
-                                color = Color.White,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
+                        onClick = { event(WelcomingScreenEvents.OnLoginClicked) }
+                    )
                     Spacer(modifier = Modifier.weight(0.05f))
                     OutlinedButton(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(0.4f),
+                            .weight(0.45f),
                         shape = MaterialTheme.shapes.large,
                         onClick = {event(WelcomingScreenEvents.OnRegisterClicked)}
                     ) {

@@ -11,7 +11,7 @@ plugins {
 
 android {
     namespace = "com.example.pizzeriaapp"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkVersion(libs.versions.compileSdk.get().toInt())
 
     defaultConfig {
         applicationId = "com.example.pizzeriaapp"
@@ -95,5 +95,9 @@ dependencies {
     //Google services
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth.ktx)
+
+    //Default Icons
+    implementation(libs.androidx.compose.icons)
+    implementation(libs.androidx.compose.icons.extended)
 
 }

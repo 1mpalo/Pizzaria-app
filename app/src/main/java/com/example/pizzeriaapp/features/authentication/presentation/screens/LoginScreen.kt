@@ -26,11 +26,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.authentication.presentation.AuthState
 import com.example.pizzeriaapp.features.authentication.presentation.LoginScreenEvents
 import com.example.pizzeriaapp.features.authentication.presentation.common.CustomTextField
 import com.example.pizzeriaapp.features.authentication.presentation.common.shimmerEffect
+import com.example.pizzeriaapp.features.common.CustomButton
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.getGradientColors
 import kotlinx.coroutines.flow.Flow
@@ -102,28 +104,12 @@ fun LoginScreen(
                     onValueChange = { event(LoginScreenEvents.OnPasswordChange(it)) }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                Button(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(45.dp),
+                CustomButton(
+                    text = "Войти",
+                    height = 45.dp,
                     shape = MaterialTheme.shapes.large,
-                    colors = ButtonColors(
-                        containerColor = colorResource(R.color.mainTextColor),
-                        contentColor = colorResource(R.color.mainTextColor),
-                        disabledContentColor = colorResource(R.color.mainTextColor),
-                        disabledContainerColor = colorResource(R.color.mainTextColor)
-                    ),
                     onClick = { event(LoginScreenEvents.OnLoginButtonClicked) }
-                ) {
-                    Box(modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "Войти",
-                            color = Color.White,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
+                )
             }
         }
     }

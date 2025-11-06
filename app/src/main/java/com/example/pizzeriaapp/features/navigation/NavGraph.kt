@@ -8,8 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.example.pizzeriaapp.HomeScreen
-import com.example.pizzeriaapp.features.authentication.presentation.WelcomingScreenEvents
+import com.example.pizzeriaapp.features.home.presentation.screens.HomeScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.LoginScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.RegistrationScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.WelcomingScreen
@@ -58,7 +57,14 @@ fun NavGraph(startDestination: Screen) {
             }
 
             entry<Screen.HomeScreen> {
-                HomeScreen()
+                HomeScreen(
+                    onCheckoutClick = {},
+                    onCartAddClick = {},
+                    onCardRemoveClick = {},
+                    onAddToCartClick = {},
+                    cartDishes = listOf(),
+                    finalPrice = 200
+                )
             }
         }
     )
