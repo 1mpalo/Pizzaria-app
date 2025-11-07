@@ -7,5 +7,5 @@ data class ItemOfFood(
     val name: String,
     val description: String,
     val price: Int,
-    val quantity: Int = 0
+    val quantity: Int = 1
 )

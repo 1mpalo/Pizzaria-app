@@ -15,6 +15,7 @@ import com.example.pizzeriaapp.features.authentication.presentation.screens.Welc
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.LoginScreenViewModel
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.RegistrationScreenViewModel
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.WelcomingScreenViewModel
+import com.example.pizzeriaapp.features.home.presentation.viewmodels.HomeScreenViewModel
 
 @Composable
 fun NavGraph(startDestination: Screen) {
@@ -57,13 +58,15 @@ fun NavGraph(startDestination: Screen) {
             }
 
             entry<Screen.HomeScreen> {
+                val viewModel: HomeScreenViewModel = hiltViewModel()
+                val cartDishes = viewModel.cartDishes
+                val finalPrice = viewModel.finalPrice
+                val toastFlow = viewModel.toastFlow
                 HomeScreen(
-                    onCheckoutClick = {},
-                    onCartAddClick = {},
-                    onCardRemoveClick = {},
-                    onAddToCartClick = {},
-                    cartDishes = listOf(),
-                    finalPrice = 200
+                    event = { viewModel.onEvent(event = it, backStack) },
+                    cartDishes = cartDishes,
+                    finalPrice = finalPrice.intValue,
+                    toastFlow = toastFlow
                 )
             }
         }

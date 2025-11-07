@@ -186,7 +186,6 @@ fun BottomActionButton(
                             onAddClick = { onAddClick(itemsOfFood[count]) },
                             onRemoveClick = { onRemoveClick(itemsOfFood[count]) },
                             itemOfFood = itemsOfFood[count],
-                            quantity = itemsOfFood[count].quantity,
                             scale = scale
                         )
                         Spacer(modifier = Modifier.height(20.dp))
@@ -199,7 +198,8 @@ fun BottomActionButton(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth(0.8f),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = "Итоговая цена:",
@@ -210,7 +210,7 @@ fun BottomActionButton(
                         Text(
                             text = "$finalPrice MDL",
                             color = colorResource(R.color.priceColor),
-                            fontSize = MaterialTheme.typography.displaySmall.fontSize * 0.7f * scale ,
+                            fontSize = MaterialTheme.typography.displaySmall.fontSize * 0.65f * scale ,
                             fontWeight = FontWeight.W500
                         )
                     }

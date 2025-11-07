@@ -1,5 +1,6 @@
 package com.example.pizzeriaapp.features.home.presentation.common
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +40,6 @@ fun CartDishCard(
     onAddClick: () -> Unit,
     onRemoveClick: () -> Unit,
     itemOfFood: ItemOfFood,
-    quantity: Int,
     scale: Float
 ) {
     Card(
@@ -82,7 +82,7 @@ fun CartDishCard(
                 )
                 Spacer(modifier = Modifier.height(6.dp * scale))
                 Text(
-                    text = "${itemOfFood.price * quantity} MDL",
+                    text = "${itemOfFood.price * itemOfFood.quantity} MDL",
                     color = colorResource(R.color.priceColor),
                     fontWeight = FontWeight.W400,
                     fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.1 * scale
@@ -117,7 +117,7 @@ fun CartDishCard(
                             )
                         }
                         Text(
-                            text = "$quantity",
+                            text = "${itemOfFood.quantity}",
                             color = colorResource(R.color.mainTextColor),
                             fontWeight = FontWeight.W400,
                             fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.1 * scale
