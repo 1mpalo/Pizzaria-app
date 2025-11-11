@@ -62,11 +62,13 @@ fun NavGraph(startDestination: Screen) {
                 val cartDishes = viewModel.cartDishes
                 val finalPrice = viewModel.finalPrice
                 val toastFlow = viewModel.toastFlow
+                val orderState by viewModel.orderState.collectAsState()
                 HomeScreen(
                     event = { viewModel.onEvent(event = it, backStack) },
                     cartDishes = cartDishes,
                     finalPrice = finalPrice.intValue,
-                    toastFlow = toastFlow
+                    toastFlow = toastFlow,
+                    orderState = orderState
                 )
             }
         }

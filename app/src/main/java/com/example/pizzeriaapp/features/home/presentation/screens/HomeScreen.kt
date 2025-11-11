@@ -45,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
+import com.example.pizzeriaapp.features.home.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.home.presentation.common.BottomActionButton
 import com.example.pizzeriaapp.features.home.presentation.common.DishDetailsOverlay
@@ -60,7 +61,8 @@ fun HomeScreen(
     event: (HomeScreenEvents) -> Unit,
     cartDishes: List<ItemOfFood> = emptyList(),
     toastFlow: Flow<String>,
-    finalPrice: Int
+    finalPrice: Int,
+    orderState: OrderState
 ) {
 
      val scrollState = rememberScrollState()
@@ -171,8 +173,9 @@ fun HomeScreen(
              itemsOfFood = cartDishes,
              onAddClick = { event(HomeScreenEvents.OnCartAddClicked(it)) },
              onRemoveClick = { event(HomeScreenEvents.OnCartRemoveClicked(it)) },
-             onCheckoutClick = { event(HomeScreenEvents.OnCheckoutClicked) },
              finalPrice = finalPrice,
+             event = event,
+             orderState = orderState
          )
          currentDish?.let { dish ->
              DishDetailsOverlay(

@@ -6,5 +6,7 @@ sealed class HomeScreenEvents {
     data class OnAddToCartClicked(val dish: ItemOfFood) : HomeScreenEvents()
     data class OnCartAddClicked(val cartDish: ItemOfFood) : HomeScreenEvents()
     data class OnCartRemoveClicked(val cartDish: ItemOfFood) : HomeScreenEvents()
-    object OnCheckoutClicked : HomeScreenEvents()
+    data class OnOrderNameChanged(val name: String) : HomeScreenEvents()
+    data class OnOrderPhoneNumberChanged(val phoneNumber: String) : HomeScreenEvents()
+    data class OnOrderAdressChanged(val adress: String): HomeScreenEvents()
 }

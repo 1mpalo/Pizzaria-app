@@ -7,11 +7,14 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
+import com.example.pizzeriaapp.features.home.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -27,6 +30,9 @@ class HomeScreenViewModel @Inject constructor() : ViewModel() {
     private var _toastFlow = MutableSharedFlow<String>()
     val toastFlow = _toastFlow.asSharedFlow()
 
+    private var _orderState = MutableStateFlow(OrderState())
+    var orderState = _orderState.asStateFlow()
+
     fun onEvent(event: HomeScreenEvents, backStack: SnapshotStateList<Screen>) {
         when(event) {
             is HomeScreenEvents.OnAddToCartClicked -> {
@@ -38,8 +44,14 @@ class HomeScreenViewModel @Inject constructor() : ViewModel() {
             is HomeScreenEvents.OnCartRemoveClicked -> {
                 onCartRemoveClicked(event.cartDish)
             }
-            is HomeScreenEvents.OnCheckoutClicked -> {
-                /*TODO*/
+            is HomeScreenEvents.OnOrderNameChanged -> {
+                onOrderNameChange(event.name)
+            }
+            is HomeScreenEvents.OnOrderPhoneNumberChanged -> {
+                onOrderPhoneNumberChange(event.phoneNumber)
+            }
+            is HomeScreenEvents.OnOrderAdressChanged -> {
+                onOrderAdressChange(event.adress)
             }
         }
     }
@@ -74,5 +86,15 @@ class HomeScreenViewModel @Inject constructor() : ViewModel() {
         val index = _cartDishes.indexOf(dish)
         _cartDishes[index] = dish.copy(quantity = (dish.quantity + 1))
         _finalPrice.intValue = calculateFinalPrice(_cartDishes)
+    }
+
+    private fun onOrderNameChange(name: String) {
+        _orderState.value = _orderState.value.copy(name = name)
+    }
+    private fun onOrderPhoneNumberChange(phoneNumber: String) {
+        _orderState.value = _orderState.value.copy(phoneNumber = phoneNumber)
+    }
+    private fun onOrderAdressChange(adress: String) {
+        _orderState.value = _orderState.value.copy(adress = adress)
     }
 }

@@ -20,10 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,25 +47,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pizzeriaapp.R
+import com.example.pizzeriaapp.features.authentication.presentation.common.CustomTextField
 import com.example.pizzeriaapp.features.common.CustomButton
+import com.example.pizzeriaapp.features.home.HomeScreenEvents
+import com.example.pizzeriaapp.features.home.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.EXPAND_SCALE_TIME
 import com.example.pizzeriaapp.util.Constants.SCALE_BUTTON_TIME
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomActionButton(
     itemsOfFood: List<ItemOfFood>,
     onAddClick: (ItemOfFood) -> Unit,
     onRemoveClick: (ItemOfFood) -> Unit,
-    onCheckoutClick: () -> Unit,
+    event: (HomeScreenEvents) -> Unit,
+    orderState: OrderState,
     finalPrice: Int,
 ) {
 
     var expanded by remember { mutableStateOf(false) }
     var toExpand by remember { mutableStateOf(false) }
     var isButtonClicked by remember { mutableStateOf(false) }
+    var isBottomSheetVisible by remember { mutableStateOf(false) }
 
     val scroll = rememberScrollState()
 
@@ -225,10 +233,19 @@ fun BottomActionButton(
                         shape = MaterialTheme.shapes.extraLarge,
                         fontSize = MaterialTheme.typography.bodyLarge.fontSize,
                         onClick = {
-                            onCheckoutClick()
+                            isBottomSheetVisible = true
                         }
                     )
                 }
+            }
+
+            if(isBottomSheetVisible) {
+                CheckOutBottomSheet(
+                    onDismissRequest = { isBottomSheetVisible = false },
+                    finalPrice = finalPrice,
+                    event = event,
+                    state = orderState,
+                )
             }
         }
     }

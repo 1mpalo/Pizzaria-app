@@ -26,8 +26,9 @@ import com.example.pizzeriaapp.R
 
 @Composable
 fun CustomTextField(
+    modifier: Modifier = Modifier,
     text: String,
-    height: Dp,
+    height: Dp = 0.dp,
     shape: CornerBasedShape = MaterialTheme.shapes.medium,
     innerPadding: Dp = 8.dp,
     placeholder: String,
@@ -37,8 +38,14 @@ fun CustomTextField(
     onValueChange: (String) -> Unit
 ) {
     Box(
-        modifier = Modifier
-            .height(height)
+        modifier = modifier
+            .then(
+                if (height != 0.dp) {
+                    Modifier.height(height)
+                } else {
+                    Modifier
+                }
+            )
             .fillMaxWidth()
             .clip(shape = shape)
             .border(
