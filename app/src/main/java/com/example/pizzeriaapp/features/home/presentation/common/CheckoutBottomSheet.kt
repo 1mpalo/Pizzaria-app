@@ -24,7 +24,7 @@ import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.authentication.presentation.common.CustomTextField
 import com.example.pizzeriaapp.features.common.CustomButton
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
-import com.example.pizzeriaapp.features.home.OrderState
+import com.example.pizzeriaapp.features.home.domain.OrderState
 import com.google.android.play.integrity.internal.s
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,7 +120,15 @@ fun CheckOutBottomSheet(
                     text = "Заказать",
                     height = 60.dp,
                     shape = MaterialTheme.shapes.extraLarge,
-                    onClick = {/*TODO*/}
+                    onClick = {
+                        event(HomeScreenEvents.OnOrderClicked(
+                            order = OrderState(
+                                name = state.name,
+                                adress = state.adress,
+                                phoneNumber = state.phoneNumber
+                            )
+                        ))
+                    }
                 )
             }
         }

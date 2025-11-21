@@ -28,12 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
+import com.example.pizzeriaapp.features.common.asPainter
 
 @Composable
 fun CartDishCard(
@@ -61,7 +63,7 @@ fun CartDishCard(
                     .clip(MaterialTheme.shapes.extraLarge)
                     .fillMaxWidth(0.9f * scale)
                     .fillMaxHeight(0.5f * scale),
-                painter = itemOfFood.painter,
+                painter = itemOfFood.painter.asPainter(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )

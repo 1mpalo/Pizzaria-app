@@ -44,8 +44,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pizzeriaapp.R
+import com.example.pizzeriaapp.features.common.CustomScaffold
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
-import com.example.pizzeriaapp.features.home.OrderState
+import com.example.pizzeriaapp.features.home.domain.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.home.presentation.common.BottomActionButton
 import com.example.pizzeriaapp.features.home.presentation.common.DishDetailsOverlay
@@ -64,9 +65,6 @@ fun HomeScreen(
     finalPrice: Int,
     orderState: OrderState
 ) {
-
-     val scrollState = rememberScrollState()
-     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
      var currentDish by remember {
          mutableStateOf<ItemOfFood?>(null)
@@ -88,85 +86,14 @@ fun HomeScreen(
      Box(
          modifier = Modifier.fillMaxSize()
      ) {
-         Scaffold(
-             modifier = Modifier
-                 .fillMaxSize()
-                 .nestedScroll(scrollBehavior.nestedScrollConnection),
-             topBar = {
-                 TopAppBar(
-                     title = {
-                         Row(
-                             modifier = Modifier.fillMaxWidth(),
-                             verticalAlignment = Alignment.CenterVertically,
-                             horizontalArrangement = Arrangement.Center
-                         ) {
-                             Image(
-                                 modifier = Modifier
-                                     .clip(MaterialTheme.shapes.large)
-                                     .height(50.dp),
-                                 painter = painterResource(R.drawable.ic_pizza_slice),
-                                 contentDescription = null
-                             )
-                             Spacer(modifier = Modifier.width(6.dp))
-                             Text(
-                                 text = "Меню FURNELLA",
-                                 color = colorResource(R.color.mainTextColor),
-                                 fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                                 fontWeight = FontWeight.W600
-                             )
-                         }
-                     },
-                     navigationIcon = {
-                         IconButton(onClick = {/*TODO*/ }) {
-                             Icon(
-                                 imageVector = Icons.Default.Menu,
-                                 contentDescription = null,
-                                 modifier = Modifier.size(28.dp)
-                             )
-                         }
-                     },
-                     actions = {
-                         IconButton(onClick = {/*TODO*/ }) {
-                             Icon(
-                                 imageVector = Icons.Default.AccountCircle,
-                                 contentDescription = null,
-                                 modifier = Modifier.size(28.dp)
-                             )
-                         }
-                     },
-                     colors = TopAppBarColors(
-                         containerColor = colorResource(R.color.white),
-                         scrolledContainerColor = colorResource(R.color.white),
-                         navigationIconContentColor = colorResource(R.color.black),
-                         titleContentColor = colorResource(R.color.white),
-                         actionIconContentColor = colorResource(R.color.black)
-                     ),
-                     scrollBehavior = scrollBehavior
-                 )
-             }
-         ) { innerPadding ->
-             Box(
-                 modifier = Modifier
-                     .fillMaxSize()
-                     .background(colorResource(R.color.white))
-             ) {
-                 Column(
-                     modifier = Modifier
-                         .fillMaxSize()
-                         .verticalScroll(scrollState),
-                     horizontalAlignment = Alignment.CenterHorizontally
-                 ) {
-                     Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
-                     Spacer(modifier = Modifier.height(20.dp))
-                     repeat(menu.size) { index ->
-                         FoodCard(
-                             itemOfFood = menu[index],
-                             onClick = { currentDish = it }
-                         )
-                         Spacer(modifier = Modifier.height(20.dp))
-                     }
-                 }
-             }
+         CustomScaffold {
+            repeat(menu.size) { index ->
+                FoodCard(
+                    itemOfFood = menu[index],
+                    onClick = { currentDish = it }
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+            }
          }
 
          BottomActionButton(

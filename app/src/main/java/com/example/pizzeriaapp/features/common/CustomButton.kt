@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -34,9 +35,11 @@ import kotlinx.coroutines.delay
 fun CustomButton(
     modifier: Modifier = Modifier,
     text: String,
+    width: Dp = 0.dp,
     height: Dp = 0.dp,
     fontSize: TextUnit = 14.sp,
     shape: CornerBasedShape,
+    color: Color = colorResource(R.color.mainTextColor),
     onClick: () -> Unit
 ) {
 
@@ -56,7 +59,13 @@ fun CustomButton(
     }
     Box(
         modifier = modifier
-            .fillMaxWidth()
+            .then(
+                if(width != 0.dp) {
+                    Modifier.width(width)
+                } else {
+                    Modifier.fillMaxWidth()
+                }
+            )
             .then (
                 if (height != 0.dp){
                     Modifier.height(height)
@@ -71,10 +80,10 @@ fun CustomButton(
             modifier = Modifier.fillMaxSize(buttonSize),
             shape = shape,
             colors = ButtonColors(
-                containerColor = colorResource(R.color.mainTextColor),
-                contentColor = colorResource(R.color.mainTextColor),
-                disabledContentColor = colorResource(R.color.mainTextColor),
-                disabledContainerColor = colorResource(R.color.mainTextColor)
+                containerColor = color,
+                contentColor = color,
+                disabledContentColor = color,
+                disabledContainerColor = color
             ),
             onClick = {
                 isButtonClicked = true

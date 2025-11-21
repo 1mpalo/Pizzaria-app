@@ -6,10 +6,13 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pizzeriaapp.domain.repository.FirestoreRepository
+import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
-import com.example.pizzeriaapp.features.home.OrderState
+import com.example.pizzeriaapp.features.home.domain.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.navigation.Screen
+import com.example.pizzeriaapp.features.owner_home.domain.OrderStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +22,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeScreenViewModel @Inject constructor() : ViewModel() {
+class HomeScreenViewModel @Inject constructor(
+    private val firestoreUseCases: FirestoreUseCases
+) : ViewModel() {
 
     private var _cartDishes = mutableStateListOf<ItemOfFood>()
     val cartDishes = _cartDishes
@@ -52,6 +57,17 @@ class HomeScreenViewModel @Inject constructor() : ViewModel() {
             }
             is HomeScreenEvents.OnOrderAdressChanged -> {
                 onOrderAdressChange(event.adress)
+            }
+            is HomeScreenEvents.OnOrderClicked -> {
+                onOrderClicked(
+                    order = com.example.pizzeriaapp.features.owner_home.domain.OrderState(
+                        name = event.order.name,
+                        phoneNumber = event.order.phoneNumber,
+                        adress = event.order.adress,
+                        price = finalPrice.intValue,
+                        dishes = cartDishes
+                    )
+                )
             }
         }
     }
@@ -96,5 +112,23 @@ class HomeScreenViewModel @Inject constructor() : ViewModel() {
     }
     private fun onOrderAdressChange(adress: String) {
         _orderState.value = _orderState.value.copy(adress = adress)
+    }
+
+    private fun onOrderClicked(order: com.example.pizzeriaapp.features.owner_home.domain.OrderState) {
+        viewModelScope.launch {
+            val result = firestoreUseCases.createOrder(order)
+            errorHandling(result)
+        }
+    }
+    private suspend fun errorHandling(result: Result<String>) {
+        when {
+            result.isSuccess -> {
+                _toastFlow.emit("Заказ был успешно отправлен")
+            }
+            result.isFailure -> {
+                val error = result.exceptionOrNull()
+                _toastFlow.emit("${error?.message}")
+            }
+        }
     }
 }

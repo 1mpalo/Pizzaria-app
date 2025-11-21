@@ -4,11 +4,11 @@ import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
 import com.example.pizzeriaapp.util.Constants.USERNAME
 
 class SetUsername (
-    private val dataStoreRepository: LocalDataStoreRepository
+    private val localDataStoreRepository: LocalDataStoreRepository
 ) {
 
     suspend operator fun invoke(username: String) {
-        dataStoreRepository.setString(key = USERNAME, value = username)
+        localDataStoreRepository.setString(key = USERNAME, value = username)
     }
 
 }

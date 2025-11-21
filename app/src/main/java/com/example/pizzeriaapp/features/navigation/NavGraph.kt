@@ -5,9 +5,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.home.presentation.screens.HomeScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.LoginScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.RegistrationScreen
@@ -15,7 +17,13 @@ import com.example.pizzeriaapp.features.authentication.presentation.screens.Welc
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.LoginScreenViewModel
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.RegistrationScreenViewModel
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.WelcomingScreenViewModel
+import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.home.presentation.viewmodels.HomeScreenViewModel
+import com.example.pizzeriaapp.features.owner_home.OwnerHomeScreenEvents
+import com.example.pizzeriaapp.features.owner_home.common.OrderCard
+import com.example.pizzeriaapp.features.owner_home.domain.OrderState
+import com.example.pizzeriaapp.features.owner_home.presentation.OwnerHomeScreen
+import com.example.pizzeriaapp.features.owner_home.viewmodels.OwnerHomeScreenViewModel
 
 @Composable
 fun NavGraph(startDestination: Screen) {
@@ -71,7 +79,17 @@ fun NavGraph(startDestination: Screen) {
                     orderState = orderState
                 )
             }
+
+            entry<Screen.OwnerHomeScreen> {
+                val viewModel: OwnerHomeScreenViewModel = hiltViewModel()
+                val orders = viewModel.orders
+                val toastFlow = viewModel.toastFlow
+                OwnerHomeScreen(
+                    event = { viewModel.onEvent(events = it) },
+                    orders = orders,
+                    toastFlow = toastFlow
+                )
+            }
         }
     )
-
 }

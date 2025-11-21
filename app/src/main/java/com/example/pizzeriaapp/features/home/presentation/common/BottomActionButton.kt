@@ -25,7 +25,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,10 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pizzeriaapp.R
-import com.example.pizzeriaapp.features.authentication.presentation.common.CustomTextField
 import com.example.pizzeriaapp.features.common.CustomButton
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
-import com.example.pizzeriaapp.features.home.OrderState
+import com.example.pizzeriaapp.features.home.domain.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.EXPAND_SCALE_TIME

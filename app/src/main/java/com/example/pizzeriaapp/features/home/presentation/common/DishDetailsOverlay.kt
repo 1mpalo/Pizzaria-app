@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.common.CustomButton
+import com.example.pizzeriaapp.features.common.asPainter
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.EXPAND_SCALE_TIME
@@ -104,7 +105,7 @@ fun DishDetailsOverlay (
                         .fillMaxWidth(scale)
                         .fillMaxHeight(0.35f * scale)
                         .clip(MaterialTheme.shapes.extraLarge),
-                    painter = itemOfFood.painter,
+                    painter = itemOfFood.painter.asPainter(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop
                 )

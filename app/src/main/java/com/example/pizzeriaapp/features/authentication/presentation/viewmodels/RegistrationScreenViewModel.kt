@@ -84,9 +84,12 @@ class RegistrationScreenViewModel @Inject constructor(
         when {
             result.isSuccess -> {
                 _toastFlow.emit("Добро пожаловать")
-                coreStateUseCases.setUsername(authState.value.username)
+
                 backStack.clear()
                 backStack.add(Screen.HomeScreen)
+
+                coreStateUseCases.setUsername(authState.value.username)
+                coreStateUseCases.setEmail(authState.value.email)
             }
             result.isFailure -> {
                 val exception = result.exceptionOrNull()

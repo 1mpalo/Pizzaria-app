@@ -1,6 +1,7 @@
 package com.example.pizzeriaapp
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,12 +26,17 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        installSplashScreen()
+        val viewModel: MainViewModel by viewModels<MainViewModel>()
+        installSplashScreen().setKeepOnScreenCondition {
+            viewModel.isLoading
+        }
         enableEdgeToEdge()
         setContent {
             PizzeriaAppTheme {
-                val viewModel: MainViewModel by viewModels<MainViewModel>()
-                NavGraph(startDestination = viewModel.startDestination)
+                val startDestination = viewModel.startDestination
+                startDestination?.let {
+                    NavGraph(startDestination = startDestination)
+                }
             }
         }
     }

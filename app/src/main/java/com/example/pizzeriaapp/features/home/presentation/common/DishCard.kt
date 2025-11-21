@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pizzeriaapp.R
+import com.example.pizzeriaapp.features.common.asPainter
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 
@@ -58,7 +59,7 @@ fun FoodCard(
                     .fillMaxHeight(0.8f)
                     .fillMaxWidth(0.4f)
                     .clip(MaterialTheme.shapes.extraLarge),
-                painter = itemOfFood.painter,
+                painter = itemOfFood.painter.asPainter(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )

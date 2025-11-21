@@ -13,7 +13,7 @@
     <color name="secondGradientColor">#ffffff</color>
     <color name="firstGradientColor">#c6c6c6</color>
     <color name="thirdGradientColor">#ebebeb</color>
-
-
+    <color name="approvalGreen">#5d9835</color>
+    <color name="decliningRed">#ce4430</color>
 
 </resources>

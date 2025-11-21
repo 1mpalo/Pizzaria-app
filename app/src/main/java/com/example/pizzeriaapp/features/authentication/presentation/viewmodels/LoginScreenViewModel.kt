@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
+import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
 import com.example.pizzeriaapp.features.authentication.presentation.AuthState
 import com.example.pizzeriaapp.features.authentication.presentation.LoginScreenEvents
 import com.example.pizzeriaapp.features.navigation.Screen
+import com.example.pizzeriaapp.util.Constants.OWNER_EMAIL
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +24,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginScreenViewModel @Inject constructor(
-    private val firebaseUseCases: FirebaseUseCases
+    private val firebaseUseCases: FirebaseUseCases,
+    private val coreStateUseCases: CoreStateUseCases
 ) : ViewModel() {
 
     val tag: String = "LoginScreenViewModel"
@@ -66,9 +70,13 @@ class LoginScreenViewModel @Inject constructor(
     private suspend fun errorHandling(result: Result<Boolean>, backStack: SnapshotStateList<Screen>) {
         when {
             result.isSuccess -> {
-                _toastFlow.emit("Добро пожаловать")
                 backStack.clear()
-                backStack.add(Screen.HomeScreen)
+                _toastFlow.emit("Добро пожаловать")
+
+                if(state.value.email == OWNER_EMAIL) backStack.add(Screen.OwnerHomeScreen)
+                else backStack.add(Screen.HomeScreen)
+
+                coreStateUseCases.setEmail(state.value.email)
             }
             result.isFailure -> {
                 val exception = result.exceptionOrNull()

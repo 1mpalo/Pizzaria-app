@@ -95,6 +95,7 @@ dependencies {
     //Google services
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth.ktx)
+    implementation(libs.firebase.firestore)
 
     //Default Icons
     implementation(libs.androidx.compose.icons)
