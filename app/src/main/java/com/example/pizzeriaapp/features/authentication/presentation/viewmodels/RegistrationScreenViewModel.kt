@@ -4,8 +4,10 @@ import android.util.Log
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pizzeriaapp.domain.models.CoreState
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
+import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.features.authentication.presentation.AuthState
 import com.example.pizzeriaapp.features.authentication.presentation.RegistrationScreenEvents
 import com.example.pizzeriaapp.features.navigation.Screen
@@ -22,7 +24,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RegistrationScreenViewModel @Inject constructor(
     private val firebaseUseCases: FirebaseUseCases,
-    private val coreStateUseCases: CoreStateUseCases
+    private val coreStateUseCases: CoreStateUseCases,
+    private val firestoreUseCases: FirestoreUseCases
 ) : ViewModel() {
 
     private val tag = "RegistrationScreenViewModel"
@@ -88,8 +91,17 @@ class RegistrationScreenViewModel @Inject constructor(
                 backStack.clear()
                 backStack.add(Screen.HomeScreen)
 
+                val uid = firebaseUseCases.getUsersUid()
                 coreStateUseCases.setUsername(authState.value.username)
                 coreStateUseCases.setEmail(authState.value.email)
+                coreStateUseCases.setUserId(uid)
+                firestoreUseCases.createUser(
+                    CoreState(
+                        userId = uid,
+                        username = authState.value.username,
+                        email = authState.value.email
+                    )
+                )
             }
             result.isFailure -> {
                 val exception = result.exceptionOrNull()

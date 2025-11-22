@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
+import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.features.authentication.presentation.AuthState
 import com.example.pizzeriaapp.features.authentication.presentation.LoginScreenEvents
 import com.example.pizzeriaapp.features.navigation.Screen
@@ -76,7 +77,10 @@ class LoginScreenViewModel @Inject constructor(
                 if(state.value.email == OWNER_EMAIL) backStack.add(Screen.OwnerHomeScreen)
                 else backStack.add(Screen.HomeScreen)
 
+                val uid = firebaseUseCases.getUsersUid()
                 coreStateUseCases.setEmail(state.value.email)
+                coreStateUseCases.setUserId(uid)
+                //just get all the users info from firestore
             }
             result.isFailure -> {
                 val exception = result.exceptionOrNull()

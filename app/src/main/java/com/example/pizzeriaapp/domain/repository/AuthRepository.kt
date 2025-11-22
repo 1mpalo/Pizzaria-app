@@ -9,4 +9,6 @@ interface AuthRepository {
 
     fun logOut()
 
+    fun getUsersUid() : String
+
 }

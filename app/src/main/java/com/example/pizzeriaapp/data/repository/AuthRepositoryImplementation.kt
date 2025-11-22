@@ -80,4 +80,9 @@ class AuthRepositoryImplementation(
     override fun logOut() {
         firebaseAuth.signOut()
     }
+
+    override fun getUsersUid() : String {
+        return firebaseAuth.currentUser?.uid
+            ?: throw IllegalStateException("User is not authenticated")
+    }
 }

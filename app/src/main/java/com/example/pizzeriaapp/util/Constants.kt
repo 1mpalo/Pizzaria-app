@@ -1,12 +1,9 @@
 package com.example.pizzeriaapp.util
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
-import androidx.core.graphics.toColor
 import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 
@@ -24,14 +21,15 @@ object Constants {
     //Core State
     const val USERNAME = "username"
     const val EMAIL = "email"
+    const val USER_ID = "user_id"
 
     const val EXPAND_SCALE_TIME = 250
     const val SCALE_BUTTON_TIME = 70
 
     const val OWNER_EMAIL = "furnella@gmail.com"
 
-    const val FIRESTORE_COLLECTION = "Orders"
-
+    const val FIRESTORE_ORDERS_COLLECTION = "Orders"
+    const val FIRESTORE_USERS_COLLECTION = "Users"
     @Composable
     fun getMenu() : List<ItemOfFood> {
         val context = LocalContext.current

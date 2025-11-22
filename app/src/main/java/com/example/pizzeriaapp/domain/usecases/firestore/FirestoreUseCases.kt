@@ -4,5 +4,7 @@ data class FirestoreUseCases(
     val createOrder: CreateOrder,
     val createListener: CreateListener,
     val updateStatus: UpdateStatus,
-    val deleteOrder: DeleteOrder
+    val deleteOrder: DeleteOrder,
+    val createUser: CreateUser,
+    val updateFcmToken: UpdateFcmToken
 )

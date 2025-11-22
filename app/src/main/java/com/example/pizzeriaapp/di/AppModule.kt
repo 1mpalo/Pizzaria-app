@@ -9,18 +9,23 @@ import com.example.pizzeriaapp.domain.repository.FirestoreRepository
 import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.corestate.GetEmail
+import com.example.pizzeriaapp.domain.usecases.corestate.GetUserId
 import com.example.pizzeriaapp.domain.usecases.corestate.GetUsername
 import com.example.pizzeriaapp.domain.usecases.corestate.SetEmail
+import com.example.pizzeriaapp.domain.usecases.corestate.SetUserId
 import com.example.pizzeriaapp.domain.usecases.corestate.SetUsername
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
+import com.example.pizzeriaapp.domain.usecases.firebase.GetUsersUid
 import com.example.pizzeriaapp.domain.usecases.firebase.IsLoggedIn
 import com.example.pizzeriaapp.domain.usecases.firebase.LogOut
 import com.example.pizzeriaapp.domain.usecases.firebase.Login
 import com.example.pizzeriaapp.domain.usecases.firebase.Register
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateListener
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateOrder
+import com.example.pizzeriaapp.domain.usecases.firestore.CreateUser
 import com.example.pizzeriaapp.domain.usecases.firestore.DeleteOrder
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
+import com.example.pizzeriaapp.domain.usecases.firestore.UpdateFcmToken
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdateStatus
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -69,7 +74,8 @@ object AppModule {
         register = Register(authRepository),
         login = Login(authRepository),
         isLoggedIn = IsLoggedIn(authRepository),
-        logOut = LogOut(authRepository)
+        logOut = LogOut(authRepository),
+        getUsersUid = GetUsersUid(authRepository)
     )
 
     @Provides
@@ -80,7 +86,9 @@ object AppModule {
         setUsername = SetUsername(localDataStoreRepository),
         getUsername = GetUsername(localDataStoreRepository),
         setEmail = SetEmail(localDataStoreRepository),
-        getEmail = GetEmail(localDataStoreRepository)
+        getEmail = GetEmail(localDataStoreRepository),
+        setUserId = SetUserId(localDataStoreRepository),
+        getUserId = GetUserId(localDataStoreRepository)
     )
 
     @Provides
@@ -91,6 +99,8 @@ object AppModule {
         createOrder = CreateOrder(firestoreRepository),
         createListener = CreateListener(firestoreRepository),
         updateStatus = UpdateStatus(firestoreRepository),
-        deleteOrder = DeleteOrder(firestoreRepository)
+        deleteOrder = DeleteOrder(firestoreRepository),
+        createUser = CreateUser(firestoreRepository),
+        updateFcmToken = UpdateFcmToken(firestoreRepository)
     )
 }
