@@ -4,6 +4,7 @@ import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 
 data class OrderState (
     val orderId: String = "",
+    val userUid: String,
     val name: String,
     val phoneNumber: String,
     val adress: String,
@@ -15,6 +16,7 @@ data class OrderState (
         fun fromMap(map: Map<String, Any>): OrderState {
             return OrderState(
                 orderId = map["orderId"] as? String ?: "",
+                userUid = map["userUid"] as? String ?: "",
                 name = map["name"] as? String ?: "",
                 phoneNumber = map["phoneNumber"] as? String ?: "",
                 adress = map["adress"] as? String ?: "",

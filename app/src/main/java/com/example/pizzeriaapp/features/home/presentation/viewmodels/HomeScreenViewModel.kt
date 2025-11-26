@@ -7,23 +7,27 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pizzeriaapp.domain.repository.FirestoreRepository
+import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
+import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
 import com.example.pizzeriaapp.features.home.domain.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.navigation.Screen
-import com.example.pizzeriaapp.features.owner_home.domain.OrderStatus
+import com.example.pizzeriaapp.util.Constants.OWNER_UID
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
-    private val firestoreUseCases: FirestoreUseCases
+    private val firestoreUseCases: FirestoreUseCases,
+    private val firebaseUseCases: FirebaseUseCases
 ) : ViewModel() {
 
     private var _cartDishes = mutableStateListOf<ItemOfFood>()
@@ -60,13 +64,9 @@ class HomeScreenViewModel @Inject constructor(
             }
             is HomeScreenEvents.OnOrderClicked -> {
                 onOrderClicked(
-                    order = com.example.pizzeriaapp.features.owner_home.domain.OrderState(
-                        name = event.order.name,
-                        phoneNumber = event.order.phoneNumber,
-                        adress = event.order.adress,
-                        price = finalPrice.intValue,
-                        dishes = cartDishes
-                    )
+                    name = event.order.name,
+                    phoneNumber = event.order.phoneNumber,
+                    adress = event.order.adress
                 )
             }
         }
@@ -114,8 +114,23 @@ class HomeScreenViewModel @Inject constructor(
         _orderState.value = _orderState.value.copy(adress = adress)
     }
 
-    private fun onOrderClicked(order: com.example.pizzeriaapp.features.owner_home.domain.OrderState) {
+    private fun onOrderClicked(
+        name: String,
+        phoneNumber: String,
+        adress: String
+    ) {
         viewModelScope.launch {
+            val uid = firebaseUseCases.getUsersUid()
+
+            val order = com.example.pizzeriaapp.features.owner_home.domain.OrderState(
+                name = name,
+                userUid = uid,
+                phoneNumber = phoneNumber,
+                adress = adress,
+                price = finalPrice.intValue,
+                dishes = cartDishes
+            )
+
             val result = firestoreUseCases.createOrder(order)
             errorHandling(result)
         }
@@ -123,12 +138,27 @@ class HomeScreenViewModel @Inject constructor(
     private suspend fun errorHandling(result: Result<String>) {
         when {
             result.isSuccess -> {
+                clearAllFields()
                 _toastFlow.emit("Заказ был успешно отправлен")
+                val tokenRes = firestoreUseCases.getFcmToken(OWNER_UID)
+                tokenRes.getOrNull()?.let { token ->
+                    firestoreUseCases.sendNotification(
+                        token = token,
+                        title = "Новый заказ",
+                        body = ""
+                    )
+                }
             }
             result.isFailure -> {
                 val error = result.exceptionOrNull()
                 _toastFlow.emit("${error?.message}")
             }
         }
+    }
+
+    private fun clearAllFields() {
+        _cartDishes.clear()
+        _finalPrice.intValue = 0
+        _orderState.value = OrderState()
     }
 }

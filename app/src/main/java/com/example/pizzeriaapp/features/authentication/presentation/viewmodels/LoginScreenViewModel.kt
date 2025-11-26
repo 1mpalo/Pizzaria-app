@@ -26,7 +26,8 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginScreenViewModel @Inject constructor(
     private val firebaseUseCases: FirebaseUseCases,
-    private val coreStateUseCases: CoreStateUseCases
+    private val coreStateUseCases: CoreStateUseCases,
+    private val firestoreUseCases: FirestoreUseCases
 ) : ViewModel() {
 
     val tag: String = "LoginScreenViewModel"
@@ -77,9 +78,15 @@ class LoginScreenViewModel @Inject constructor(
                 if(state.value.email == OWNER_EMAIL) backStack.add(Screen.OwnerHomeScreen)
                 else backStack.add(Screen.HomeScreen)
 
+                val fcmToken = firestoreUseCases.getInitialMessagingFcmToken()
+
                 val uid = firebaseUseCases.getUsersUid()
                 coreStateUseCases.setEmail(state.value.email)
                 coreStateUseCases.setUserId(uid)
+                firestoreUseCases.updateFcmToken(
+                    uid = uid,
+                    newFcmToken = fcmToken
+                )
                 //just get all the users info from firestore
             }
             result.isFailure -> {

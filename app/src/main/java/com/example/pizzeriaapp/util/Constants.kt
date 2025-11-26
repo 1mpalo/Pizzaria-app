@@ -27,9 +27,11 @@ object Constants {
     const val SCALE_BUTTON_TIME = 70
 
     const val OWNER_EMAIL = "furnella@gmail.com"
+    const val OWNER_UID = "fxq7ODbnyKZFBTv0qXeKQEbMvvm1"
 
     const val FIRESTORE_ORDERS_COLLECTION = "Orders"
     const val FIRESTORE_USERS_COLLECTION = "Users"
+
     @Composable
     fun getMenu() : List<ItemOfFood> {
         val context = LocalContext.current

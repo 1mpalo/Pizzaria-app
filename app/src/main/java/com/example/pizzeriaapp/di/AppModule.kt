@@ -1,6 +1,7 @@
 package com.example.pizzeriaapp.di
 
 import android.content.Context
+import com.example.pizzeriaapp.data.remote.api.FcmApi
 import com.example.pizzeriaapp.data.repository.AuthRepositoryImplementation
 import com.example.pizzeriaapp.data.repository.FirestoreRepositoryImplementation
 import com.example.pizzeriaapp.data.repository.LocalDataStoreImplementation
@@ -25,15 +26,22 @@ import com.example.pizzeriaapp.domain.usecases.firestore.CreateOrder
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateUser
 import com.example.pizzeriaapp.domain.usecases.firestore.DeleteOrder
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
+import com.example.pizzeriaapp.domain.usecases.firestore.GetFcmToken
+import com.example.pizzeriaapp.domain.usecases.firestore.GetInitialMessagingFcmToken
+import com.example.pizzeriaapp.domain.usecases.firestore.SendNotification
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdateFcmToken
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdateStatus
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import retrofit2.Retrofit
+import retrofit2.converter.moshi.MoshiConverterFactory
+import retrofit2.create
 import javax.inject.Singleton
 
 @Module
@@ -45,6 +53,14 @@ object AppModule {
     fun provideLocalDataStore(
         @ApplicationContext context: Context
     ) : LocalDataStoreRepository = LocalDataStoreImplementation(context)
+
+    @Provides
+    @Singleton
+    fun provideFcmApi() : FcmApi = Retrofit.Builder()
+        .baseUrl("http://10.0.2.2:8080/")
+        .addConverterFactory(MoshiConverterFactory.create())
+        .build()
+        .create()
 
     @Provides
     @Singleton
@@ -62,9 +78,15 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideMessaging () : FirebaseMessaging = FirebaseMessaging.getInstance()
+
+    @Provides
+    @Singleton
     fun provideFirestoreRepository(
-        firestore: FirebaseFirestore
-    ) : FirestoreRepository = FirestoreRepositoryImplementation(firestore)
+        firestore: FirebaseFirestore,
+        messaging: FirebaseMessaging,
+        api: FcmApi
+    ) : FirestoreRepository = FirestoreRepositoryImplementation(firestore,messaging, api)
 
     @Provides
     @Singleton
@@ -101,6 +123,9 @@ object AppModule {
         updateStatus = UpdateStatus(firestoreRepository),
         deleteOrder = DeleteOrder(firestoreRepository),
         createUser = CreateUser(firestoreRepository),
-        updateFcmToken = UpdateFcmToken(firestoreRepository)
+        updateFcmToken = UpdateFcmToken(firestoreRepository),
+        getFcmToken = GetFcmToken(firestoreRepository),
+        getInitialMessagingFcmToken = GetInitialMessagingFcmToken(firestoreRepository),
+        sendNotification = SendNotification(firestoreRepository)
     )
 }

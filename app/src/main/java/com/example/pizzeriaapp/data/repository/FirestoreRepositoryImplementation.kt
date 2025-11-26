@@ -1,5 +1,10 @@
 package com.example.pizzeriaapp.data.repository
 
+import android.util.Log
+import androidx.lifecycle.viewModelScope
+import com.example.pizzeriaapp.data.remote.api.FcmApi
+import com.example.pizzeriaapp.data.remote.dto.NotificationBody
+import com.example.pizzeriaapp.data.remote.dto.SendMessageDto
 import com.example.pizzeriaapp.domain.models.CoreState
 import com.example.pizzeriaapp.domain.repository.FirestoreRepository
 import com.example.pizzeriaapp.features.owner_home.domain.OrderState
@@ -7,13 +12,20 @@ import com.example.pizzeriaapp.features.owner_home.domain.OrderStatus
 import com.example.pizzeriaapp.util.Constants.FIRESTORE_ORDERS_COLLECTION
 import com.example.pizzeriaapp.util.Constants.FIRESTORE_USERS_COLLECTION
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import okio.IOException
+import retrofit2.HttpException
 
 class FirestoreRepositoryImplementation(
-    private val firebaseFirestore: FirebaseFirestore
+    private val firebaseFirestore: FirebaseFirestore,
+    private val firebaseMessaging: FirebaseMessaging,
+    private val api: FcmApi
 ): FirestoreRepository {
 
     override suspend fun createOrder(order: OrderState) : Result<String> {
@@ -109,5 +121,64 @@ class FirestoreRepositoryImplementation(
             Result.failure(e)
         }
     }
+
+    override suspend fun getFcmToken(
+        uid: String
+    ) : Result<String> {
+        try {
+            val snapshot = firebaseFirestore
+                .collection(FIRESTORE_USERS_COLLECTION)
+                .document(uid)
+                .get()
+                .await()
+
+            val token = snapshot.getString("fcmToken")
+
+            return if (token != null) {
+                Result.success(token)
+            } else {
+                Result.failure(Exception("FCM token is null"))
+            }
+        } catch (e: Exception) {
+            return Result.failure(e)
+        }
+    }
+
+    override suspend fun getInitialMessagingFcmToken(
+        maxAttempts: Int,
+        delayMs: Long
+    ) : String {
+        repeat(maxAttempts - 1) {
+            val token = firebaseMessaging.token.await()
+            if(!token.isNullOrBlank()) return token
+
+            delay(delayMs)
+        }
+
+        return firebaseMessaging.token.await()
+    }
+
+    override suspend fun sendNotification(
+        token: String,
+        title: String,
+        body: String
+    ) {
+        val messageDto = SendMessageDto(
+            to = token,
+            notification = NotificationBody(
+                title = title,
+                body = body
+            )
+        )
+
+        try {
+            api.sendMessage(messageDto)
+        } catch (e: IOException) {
+            Log.d("api failed sending message io", "${e.message}")
+        } catch (e: HttpException) {
+            Log.d("api failed sending message http", "${e.message}")
+        }
+    }
+
 
 }

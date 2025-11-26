@@ -13,4 +13,7 @@ interface FirestoreRepository {
 
     suspend fun createUser(user: CoreState) : Result<Unit>
     suspend fun updateFcmToken(uid: String, newFcmToken: String) : Result<Unit>
+    suspend fun getFcmToken(uid: String) : Result<String>
+    suspend fun getInitialMessagingFcmToken(maxAttempts: Int = 5, delayMs: Long = 1000) : String
+    suspend fun sendNotification(token: String, title: String, body: String)
 }

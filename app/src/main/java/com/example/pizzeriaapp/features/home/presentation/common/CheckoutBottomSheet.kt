@@ -128,6 +128,7 @@ fun CheckOutBottomSheet(
                                 phoneNumber = state.phoneNumber
                             )
                         ))
+                        onDismissRequest()
                     }
                 )
             }

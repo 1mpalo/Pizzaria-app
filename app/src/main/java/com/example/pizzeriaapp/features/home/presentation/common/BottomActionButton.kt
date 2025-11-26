@@ -153,6 +153,7 @@ fun BottomActionButton(
 
     //Cart
     if(expanded) {
+        if(itemsOfFood.isEmpty()) toExpand = false
         Box(
             modifier = Modifier
                 .fillMaxSize()

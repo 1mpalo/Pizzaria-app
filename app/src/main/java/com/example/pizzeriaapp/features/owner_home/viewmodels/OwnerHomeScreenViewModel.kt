@@ -4,6 +4,9 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pizzeriaapp.data.remote.api.FcmApi
+import com.example.pizzeriaapp.data.remote.dto.NotificationBody
+import com.example.pizzeriaapp.data.remote.dto.SendMessageDto
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
 import com.example.pizzeriaapp.features.owner_home.OwnerHomeScreenEvents
@@ -14,6 +17,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import okio.IOException
+import retrofit2.HttpException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -63,39 +68,60 @@ class OwnerHomeScreenViewModel @Inject constructor(
 
     private fun updateStatus(order: OrderState, newStatus: OrderStatus) {
         viewModelScope.launch {
-            val id = order.orderId
-
-            val result = firestoreUseCases.updateStatus(id, newStatus)
+            val orderId = order.orderId
+            val uid = order.userUid
+            val result = firestoreUseCases.updateStatus(orderId, newStatus)
             if (result.isFailure) {
                 Log.d("change status", "${result.exceptionOrNull()?.message}")
                 _toastFlow.emit(result.exceptionOrNull()?.message ?: "Ошибка загрузки")
             }
 
-            val index = _orders.indexOfFirst { it.orderId == id }
+            val index = _orders.indexOfFirst { it.orderId == orderId }
             if (index != -1) {
                 _orders[index] = _orders[index].copy(status = newStatus)
             }
-
-            statusChangeHandler(newStatus, id)
+            statusChangeHandler(newStatus, orderId, uid)
         }
     }
 
-    private suspend fun statusChangeHandler(newStatus: OrderStatus,id: String) {
+    private suspend fun statusChangeHandler(newStatus: OrderStatus, orderId: String, uid: String) {
         when (newStatus) {
             OrderStatus.PENDING -> {}
             OrderStatus.ACCEPTED -> {
                 _toastFlow.emit("Заказ был принят")
-                //Send notification to a customer
+                val tokenRes = firestoreUseCases.getFcmToken(uid)
+
+                tokenRes.getOrNull()?.let { token ->
+                    firestoreUseCases.sendNotification(
+                        token = token,
+                        title = "Статус заказа",
+                        body = "Ваш заказ был принят"
+                    )
+                }
             }
 
             OrderStatus.REJECTED -> {
                 _toastFlow.emit("Заказ был отклонен")
-                //Send notification to a customer
+                val tokenRes = firestoreUseCases.getFcmToken(uid)
+
+                tokenRes.getOrNull()?.let { token ->
+                    firestoreUseCases.sendNotification(
+                        token = token,
+                        title = "Статус заказа",
+                        body = "Ваш заказ был отклонен"
+                    )
+                }
+
+                val rejectionResult = firestoreUseCases.deleteOrder(orderId)
+                if (rejectionResult.isFailure) {
+                    val rejectionEx = rejectionResult.exceptionOrNull()
+                    _toastFlow.emit("${rejectionEx?.message}")
+                }
             }
 
             OrderStatus.DELIVERED -> {
                 _toastFlow.emit("Заказ был успешно доставлен")
-                val deliveryResult = firestoreUseCases.deleteOrder(id)
+                val deliveryResult = firestoreUseCases.deleteOrder(orderId)
                 if (deliveryResult.isFailure) {
                     val deliveryEx = deliveryResult.exceptionOrNull()
                     _toastFlow.emit("${deliveryEx?.message}")

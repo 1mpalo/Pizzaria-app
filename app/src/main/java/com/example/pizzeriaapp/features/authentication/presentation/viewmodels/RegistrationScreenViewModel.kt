@@ -92,6 +92,8 @@ class RegistrationScreenViewModel @Inject constructor(
                 backStack.add(Screen.HomeScreen)
 
                 val uid = firebaseUseCases.getUsersUid()
+                val fcmToken = firestoreUseCases.getInitialMessagingFcmToken()
+
                 coreStateUseCases.setUsername(authState.value.username)
                 coreStateUseCases.setEmail(authState.value.email)
                 coreStateUseCases.setUserId(uid)
@@ -99,7 +101,8 @@ class RegistrationScreenViewModel @Inject constructor(
                     CoreState(
                         userId = uid,
                         username = authState.value.username,
-                        email = authState.value.email
+                        email = authState.value.email,
+                        fcmToken = fcmToken
                     )
                 )
             }

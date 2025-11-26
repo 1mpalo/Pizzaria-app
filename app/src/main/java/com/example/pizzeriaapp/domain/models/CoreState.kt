@@ -4,5 +4,5 @@ data class CoreState(
     var userId: String,
     var username: String,
     var email: String,
-    var fcmToken: String = ""
+    var fcmToken: String
 )
