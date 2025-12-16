@@ -1,7 +1,7 @@
 package com.example.pizzeriaapp.di
 
 import android.content.Context
-import com.example.pizzeriaapp.data.remote.api.FcmApi
+import com.example.pizzeriaapp.data.remote.api.BackendApi
 import com.example.pizzeriaapp.data.repository.AuthRepositoryImplementation
 import com.example.pizzeriaapp.data.repository.FirestoreRepositoryImplementation
 import com.example.pizzeriaapp.data.repository.LocalDataStoreImplementation
@@ -9,10 +9,14 @@ import com.example.pizzeriaapp.domain.repository.AuthRepository
 import com.example.pizzeriaapp.domain.repository.FirestoreRepository
 import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
+import com.example.pizzeriaapp.domain.usecases.corestate.GetAdress
 import com.example.pizzeriaapp.domain.usecases.corestate.GetEmail
+import com.example.pizzeriaapp.domain.usecases.corestate.GetName
 import com.example.pizzeriaapp.domain.usecases.corestate.GetUserId
 import com.example.pizzeriaapp.domain.usecases.corestate.GetUsername
+import com.example.pizzeriaapp.domain.usecases.corestate.SetAdress
 import com.example.pizzeriaapp.domain.usecases.corestate.SetEmail
+import com.example.pizzeriaapp.domain.usecases.corestate.SetName
 import com.example.pizzeriaapp.domain.usecases.corestate.SetUserId
 import com.example.pizzeriaapp.domain.usecases.corestate.SetUsername
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
@@ -21,6 +25,8 @@ import com.example.pizzeriaapp.domain.usecases.firebase.IsLoggedIn
 import com.example.pizzeriaapp.domain.usecases.firebase.LogOut
 import com.example.pizzeriaapp.domain.usecases.firebase.Login
 import com.example.pizzeriaapp.domain.usecases.firebase.Register
+import com.example.pizzeriaapp.domain.usecases.firebase.SendVerificationCode
+import com.example.pizzeriaapp.domain.usecases.firebase.VerifyCode
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateListener
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateOrder
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateUser
@@ -28,8 +34,12 @@ import com.example.pizzeriaapp.domain.usecases.firestore.DeleteOrder
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.domain.usecases.firestore.GetFcmToken
 import com.example.pizzeriaapp.domain.usecases.firestore.GetInitialMessagingFcmToken
+import com.example.pizzeriaapp.domain.usecases.firestore.GetPhoneNumber
+import com.example.pizzeriaapp.domain.usecases.firestore.GetPhoneNumberVerificationState
 import com.example.pizzeriaapp.domain.usecases.firestore.SendNotification
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdateFcmToken
+import com.example.pizzeriaapp.domain.usecases.firestore.UpdatePhoneNumber
+import com.example.pizzeriaapp.domain.usecases.firestore.UpdatePhoneNumberVerificationState
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdateStatus
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -56,7 +66,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideFcmApi() : FcmApi = Retrofit.Builder()
+    fun provideFcmApi() : BackendApi = Retrofit.Builder()
         .baseUrl("http://10.0.2.2:8080/")
         .addConverterFactory(MoshiConverterFactory.create())
         .build()
@@ -85,7 +95,7 @@ object AppModule {
     fun provideFirestoreRepository(
         firestore: FirebaseFirestore,
         messaging: FirebaseMessaging,
-        api: FcmApi
+        api: BackendApi
     ) : FirestoreRepository = FirestoreRepositoryImplementation(firestore,messaging, api)
 
     @Provides
@@ -97,7 +107,9 @@ object AppModule {
         login = Login(authRepository),
         isLoggedIn = IsLoggedIn(authRepository),
         logOut = LogOut(authRepository),
-        getUsersUid = GetUsersUid(authRepository)
+        getUsersUid = GetUsersUid(authRepository),
+        sendVerificationCode = SendVerificationCode(authRepository),
+        verifyCode = VerifyCode(authRepository)
     )
 
     @Provides
@@ -110,7 +122,11 @@ object AppModule {
         setEmail = SetEmail(localDataStoreRepository),
         getEmail = GetEmail(localDataStoreRepository),
         setUserId = SetUserId(localDataStoreRepository),
-        getUserId = GetUserId(localDataStoreRepository)
+        getUserId = GetUserId(localDataStoreRepository),
+        setName = SetName(localDataStoreRepository),
+        getName = GetName(localDataStoreRepository),
+        setAdress = SetAdress(localDataStoreRepository),
+        getAdress = GetAdress(localDataStoreRepository)
     )
 
     @Provides
@@ -126,6 +142,10 @@ object AppModule {
         updateFcmToken = UpdateFcmToken(firestoreRepository),
         getFcmToken = GetFcmToken(firestoreRepository),
         getInitialMessagingFcmToken = GetInitialMessagingFcmToken(firestoreRepository),
-        sendNotification = SendNotification(firestoreRepository)
+        sendNotification = SendNotification(firestoreRepository),
+        getPhoneNumberVerificationState = GetPhoneNumberVerificationState(firestoreRepository),
+        updatePhoneNumberVerificationState = UpdatePhoneNumberVerificationState(firestoreRepository),
+        getPhoneNumber = GetPhoneNumber(firestoreRepository),
+        updatePhoneNumber = UpdatePhoneNumber(firestoreRepository)
     )
 }

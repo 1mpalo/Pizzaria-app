@@ -45,7 +45,7 @@ fun CustomAlertDialog(
         },
         confirmButton = {
             CustomButton(
-                width = 132.dp,
+                width = 131.dp,
                 text = "Да",
                 height = 45.dp,
                 shape = MaterialTheme.shapes.extraLarge,
@@ -54,7 +54,7 @@ fun CustomAlertDialog(
         },
         dismissButton = {
             CustomButton(
-                width = 132.dp,
+                width = 131.dp,
                 text = "Нет",
                 height = 45.dp,
                 shape = MaterialTheme.shapes.extraLarge,

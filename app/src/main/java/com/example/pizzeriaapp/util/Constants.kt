@@ -21,7 +21,9 @@ object Constants {
     //Core State
     const val USERNAME = "username"
     const val EMAIL = "email"
-    const val USER_ID = "user_id"
+    const val USER_ID = "userID"
+    const val NAME = "name"
+    const val ADRESS = "adress"
 
     const val EXPAND_SCALE_TIME = 250
     const val SCALE_BUTTON_TIME = 70
@@ -31,6 +33,11 @@ object Constants {
 
     const val FIRESTORE_ORDERS_COLLECTION = "Orders"
     const val FIRESTORE_USERS_COLLECTION = "Users"
+
+    //Users fields
+    const val FCM_TOKEN = "fcmToken"
+    const val PHONE_NUMBER = "phoneNumber"
+    const val IS_PHONE_NUMBER_VERIFIED = "phoneNumberVerified"
 
     @Composable
     fun getMenu() : List<ItemOfFood> {

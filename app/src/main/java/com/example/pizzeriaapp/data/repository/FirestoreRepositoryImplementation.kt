@@ -1,8 +1,7 @@
 package com.example.pizzeriaapp.data.repository
 
 import android.util.Log
-import androidx.lifecycle.viewModelScope
-import com.example.pizzeriaapp.data.remote.api.FcmApi
+import com.example.pizzeriaapp.data.remote.api.BackendApi
 import com.example.pizzeriaapp.data.remote.dto.NotificationBody
 import com.example.pizzeriaapp.data.remote.dto.SendMessageDto
 import com.example.pizzeriaapp.domain.models.CoreState
@@ -17,7 +16,6 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import okio.IOException
 import retrofit2.HttpException
@@ -25,7 +23,7 @@ import retrofit2.HttpException
 class FirestoreRepositoryImplementation(
     private val firebaseFirestore: FirebaseFirestore,
     private val firebaseMessaging: FirebaseMessaging,
-    private val api: FcmApi
+    private val api: BackendApi
 ): FirestoreRepository {
 
     override suspend fun createOrder(order: OrderState) : Result<String> {
@@ -106,44 +104,6 @@ class FirestoreRepositoryImplementation(
         }
     }
 
-    override suspend fun updateFcmToken(
-        uid: String,
-        newFcmToken: String
-    ) : Result<Unit> {
-        return try {
-            firebaseFirestore.collection(FIRESTORE_USERS_COLLECTION)
-                .document(uid)
-                .update("fcmToken", newFcmToken)
-                .await()
-
-            Result.success(Unit)
-        } catch(e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    override suspend fun getFcmToken(
-        uid: String
-    ) : Result<String> {
-        try {
-            val snapshot = firebaseFirestore
-                .collection(FIRESTORE_USERS_COLLECTION)
-                .document(uid)
-                .get()
-                .await()
-
-            val token = snapshot.getString("fcmToken")
-
-            return if (token != null) {
-                Result.success(token)
-            } else {
-                Result.failure(Exception("FCM token is null"))
-            }
-        } catch (e: Exception) {
-            return Result.failure(e)
-        }
-    }
-
     override suspend fun getInitialMessagingFcmToken(
         maxAttempts: Int,
         delayMs: Long
@@ -177,6 +137,79 @@ class FirestoreRepositoryImplementation(
             Log.d("api failed sending message io", "${e.message}")
         } catch (e: HttpException) {
             Log.d("api failed sending message http", "${e.message}")
+        }
+    }
+
+    override suspend fun getUsersStringField(uid: String, field: String): Result<String> {
+        try {
+            val snapshot = firebaseFirestore
+                .collection(FIRESTORE_USERS_COLLECTION)
+                .document(uid)
+                .get()
+                .await()
+
+            val value = snapshot.getString(field)
+
+            return if(value != null) Result.success(value)
+            else Result.failure(Exception("$field is null"))
+        } catch(e: Exception) {
+            return Result.failure(e)
+        }
+    }
+
+    override suspend fun updateUsersStringField(
+        uid: String,
+        field: String,
+        newValue: String
+    ): Result<Unit> {
+        try {
+            firebaseFirestore
+                .collection(FIRESTORE_USERS_COLLECTION)
+                .document(uid)
+                .update(field, newValue)
+                .await()
+
+            return Result.success(Unit)
+        } catch (e: Exception) {
+            return Result.failure(e)
+        }
+    }
+
+    override suspend fun getUsersBooleanField(
+        uid: String,
+        field: String
+    ): Result<Boolean> {
+        try {
+            val snapshot = firebaseFirestore
+                .collection(FIRESTORE_USERS_COLLECTION)
+                .document(uid)
+                .get()
+                .await()
+
+            val value = snapshot.getBoolean(field)
+
+            return if(value != null) Result.success(value)
+            else Result.failure(Exception("$field is null"))
+        } catch(e: Exception) {
+            return Result.failure(e)
+        }
+    }
+
+    override suspend fun updateUsersBooleanField(
+        uid: String,
+        field: String,
+        newValue: Boolean
+    ): Result<Unit> {
+        try {
+            firebaseFirestore
+                .collection(FIRESTORE_USERS_COLLECTION)
+                .document(uid)
+                .update(field, newValue)
+                .await()
+
+            return Result.success(Unit)
+        } catch (e: Exception) {
+            return Result.failure(e)
         }
     }
 

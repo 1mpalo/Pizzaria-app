@@ -2,28 +2,25 @@ package com.example.pizzeriaapp.features.owner_home.viewmodels
 
 import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.pizzeriaapp.data.remote.api.FcmApi
-import com.example.pizzeriaapp.data.remote.dto.NotificationBody
-import com.example.pizzeriaapp.data.remote.dto.SendMessageDto
+import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
-import com.example.pizzeriaapp.features.home.HomeScreenEvents
+import com.example.pizzeriaapp.features.navigation.Screen
 import com.example.pizzeriaapp.features.owner_home.OwnerHomeScreenEvents
 import com.example.pizzeriaapp.features.owner_home.domain.OrderState
 import com.example.pizzeriaapp.features.owner_home.domain.OrderStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import okio.IOException
-import retrofit2.HttpException
 import javax.inject.Inject
 
 @HiltViewModel
 class OwnerHomeScreenViewModel @Inject constructor(
-    private val firestoreUseCases: FirestoreUseCases
+    private val firestoreUseCases: FirestoreUseCases,
+    private val firebaseUseCases: FirebaseUseCases
 ): ViewModel() {
 
     private var _orders = mutableStateListOf<OrderState>()
@@ -38,8 +35,13 @@ class OwnerHomeScreenViewModel @Inject constructor(
         }
     }
 
-    fun onEvent(events: OwnerHomeScreenEvents) {
+    fun onEvent(events: OwnerHomeScreenEvents, backStack: SnapshotStateList<Screen>) {
         when(events) {
+            is OwnerHomeScreenEvents.OnLogOutClicked -> {
+                firebaseUseCases.logOut()
+                backStack.clear()
+                backStack.add(Screen.WelcomingScreen)
+            }
             is OwnerHomeScreenEvents.OnAcceptOrderClicked -> {
                 updateStatus(events.order, OrderStatus.ACCEPTED)
             }

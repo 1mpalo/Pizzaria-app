@@ -54,6 +54,7 @@ import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 import com.example.pizzeriaapp.util.Constants.EXPAND_SCALE_TIME
 import com.example.pizzeriaapp.util.Constants.SCALE_BUTTON_TIME
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,6 +65,10 @@ fun BottomActionButton(
     event: (HomeScreenEvents) -> Unit,
     orderState: OrderState,
     finalPrice: Int,
+    isPhoneNumberVerified: Boolean,
+    smsCode: String,
+    toastFlow: Flow<String>,
+    infoFlow: Flow<Boolean>
 ) {
 
     var expanded by remember { mutableStateOf(false) }
@@ -244,6 +249,9 @@ fun BottomActionButton(
                     finalPrice = finalPrice,
                     event = event,
                     state = orderState,
+                    isPhoneNumberVerified = isPhoneNumberVerified,
+                    smsCode = smsCode,
+                    infoFlow = infoFlow
                 )
             }
         }

@@ -9,5 +9,9 @@ data class FirestoreUseCases(
     val updateFcmToken: UpdateFcmToken,
     val getFcmToken: GetFcmToken,
     val getInitialMessagingFcmToken: GetInitialMessagingFcmToken,
-    val sendNotification: SendNotification
+    val sendNotification: SendNotification,
+    val getPhoneNumberVerificationState: GetPhoneNumberVerificationState,
+    val updatePhoneNumberVerificationState: UpdatePhoneNumberVerificationState,
+    val getPhoneNumber: GetPhoneNumber,
+    val updatePhoneNumber: UpdatePhoneNumber
 )

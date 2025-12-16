@@ -5,5 +5,7 @@ data class FirebaseUseCases (
     val login: Login,
     val isLoggedIn: IsLoggedIn,
     val logOut: LogOut,
-    val getUsersUid: GetUsersUid
+    val getUsersUid: GetUsersUid,
+    val sendVerificationCode: SendVerificationCode,
+    val verifyCode: VerifyCode
 )

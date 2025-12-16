@@ -71,12 +71,18 @@ fun NavGraph(startDestination: Screen) {
                 val finalPrice = viewModel.finalPrice
                 val toastFlow = viewModel.toastFlow
                 val orderState by viewModel.orderState.collectAsState()
+                val smsCode by viewModel.smsCode.collectAsState()
+                val isPhoneNumberVerified by viewModel.isPhoneNumberVerified.collectAsState()
+                val infoFlow = viewModel.infoFlow
                 HomeScreen(
                     event = { viewModel.onEvent(event = it, backStack) },
                     cartDishes = cartDishes,
                     finalPrice = finalPrice.intValue,
                     toastFlow = toastFlow,
-                    orderState = orderState
+                    orderState = orderState,
+                    smsCode = smsCode,
+                    isPhoneNumberVerified = isPhoneNumberVerified,
+                    infoFlow = infoFlow
                 )
             }
 
@@ -85,7 +91,7 @@ fun NavGraph(startDestination: Screen) {
                 val orders = viewModel.orders
                 val toastFlow = viewModel.toastFlow
                 OwnerHomeScreen(
-                    event = { viewModel.onEvent(events = it) },
+                    event = { viewModel.onEvent(events = it, backStack) },
                     orders = orders,
                     toastFlow = toastFlow
                 )

@@ -12,8 +12,10 @@ interface FirestoreRepository {
     suspend fun deleteOrder(orderId: String) : Result<Unit>
 
     suspend fun createUser(user: CoreState) : Result<Unit>
-    suspend fun updateFcmToken(uid: String, newFcmToken: String) : Result<Unit>
-    suspend fun getFcmToken(uid: String) : Result<String>
     suspend fun getInitialMessagingFcmToken(maxAttempts: Int = 5, delayMs: Long = 1000) : String
     suspend fun sendNotification(token: String, title: String, body: String)
+    suspend fun getUsersStringField(uid: String, field: String): Result<String>
+    suspend fun updateUsersStringField(uid: String, field: String, newValue: String) : Result<Unit>
+    suspend fun getUsersBooleanField(uid: String, field: String): Result<Boolean>
+    suspend fun updateUsersBooleanField(uid: String, field: String, newValue: Boolean) : Result<Unit>
 }

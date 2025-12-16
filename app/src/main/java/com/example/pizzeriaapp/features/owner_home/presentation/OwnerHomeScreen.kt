@@ -50,7 +50,7 @@ fun OwnerHomeScreen(
         modifier = Modifier
             .fillMaxSize()
     ){
-        CustomScaffold {
+        CustomScaffold(logOut = { event(OwnerHomeScreenEvents.OnLogOutClicked) }) {
             Column {
                 repeat(orders.size) { index ->
                     OrderCard(
