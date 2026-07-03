@@ -4,12 +4,15 @@ import android.util.Log
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation3.scene.Scene
 import com.example.pizzeriaapp.domain.models.CoreState
+import com.example.pizzeriaapp.domain.usecases.auth.AuthUseCases
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.features.authentication.presentation.AuthState
 import com.example.pizzeriaapp.features.authentication.presentation.RegistrationScreenEvents
+import com.example.pizzeriaapp.features.common.UiEffect
 import com.example.pizzeriaapp.features.navigation.Screen
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
@@ -24,8 +27,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RegistrationScreenViewModel @Inject constructor(
     private val firebaseUseCases: FirebaseUseCases,
-    private val coreStateUseCases: CoreStateUseCases,
-    private val firestoreUseCases: FirestoreUseCases
+    private val firestoreUseCases: FirestoreUseCases,
+    private val authUseCases: AuthUseCases
 ) : ViewModel() {
 
     private val tag = "RegistrationScreenViewModel"
@@ -33,26 +36,15 @@ class RegistrationScreenViewModel @Inject constructor(
     private var _authState = MutableStateFlow(AuthState())
     var authState = _authState.asStateFlow()
 
-    private val _toastFlow = MutableSharedFlow<String>(replay = 0)
-    val toastFlow = _toastFlow.asSharedFlow()
+    private val _effectFlow = MutableSharedFlow<UiEffect>(replay = 0)
+    val effectFlow = _effectFlow.asSharedFlow()
 
-    fun onEvent(event: RegistrationScreenEvents, backStack: SnapshotStateList<Screen>) {
+    fun onEvent(event: RegistrationScreenEvents) {
         when(event) {
-            is RegistrationScreenEvents.OnUsernameChange -> {
-                onUsernameChange(username = event.username)
-            }
-
-            is RegistrationScreenEvents.OnEmailChange -> {
-                onEmailChange(email = event.email)
-            }
-
-            is RegistrationScreenEvents.OnPasswordChange -> {
-                onPasswordChange(password = event.password)
-            }
-
-            is RegistrationScreenEvents.OnRegistrationButtonClicked -> {
-                onRegistrationClicked(backStack)
-            }
+            is RegistrationScreenEvents.OnUsernameChange -> onUsernameChange(username = event.username)
+            is RegistrationScreenEvents.OnEmailChange -> onEmailChange(email = event.email)
+            is RegistrationScreenEvents.OnPasswordChange ->onPasswordChange(password = event.password)
+            is RegistrationScreenEvents.OnRegistrationButtonClicked -> onRegistrationClicked()
         }
     }
 
@@ -68,69 +60,72 @@ class RegistrationScreenViewModel @Inject constructor(
         _authState.value = _authState.value.copy(password = password)
     }
 
-    private fun onRegistrationClicked(backStack: SnapshotStateList<Screen>) {
-        viewModelScope.launch {
-            if(isPasswordSuitable(authState.value.password)) {
-                val result = firebaseUseCases.register(
-                    username = authState.value.username,
-                    email = authState.value.email,
-                    password = authState.value.password
-                )
-                errorHandling(result,backStack)
-            } else {
-                _toastFlow.emit("Пароль должен содержать минимум 6 символов")
+    private fun onRegistrationClicked() {
+
+        if(authState.value.isLoading) return
+
+        authUseCases.validateRegistrationInput(authState.value).fold(
+            onSuccess = {
+                viewModelScope.launch {
+
+                    _authState.value = _authState.value.copy(isLoading = true)
+
+                    val result = firebaseUseCases.register(
+                        username = authState.value.username,
+                        email = authState.value.email,
+                        password = authState.value.password
+                    )
+                    handleRegistrationResult(result)
+
+                    _authState.value = _authState.value.copy(isLoading = false)
+                }
+            },
+            onFailure = { exception ->
+                viewModelScope.launch {
+                    _effectFlow.emit(UiEffect.ShowToast(exception.message ?: "Ошибка валидации"))
+                }
             }
-        }
+        )
     }
 
-    private suspend fun errorHandling(result: Result<Boolean>,backStack: SnapshotStateList<Screen>) {
-        when {
-            result.isSuccess -> {
-                _toastFlow.emit("Добро пожаловать")
-
-                backStack.clear()
-                backStack.add(Screen.HomeScreen)
+    private suspend fun handleRegistrationResult(result: Result<Boolean>) {
+        result.fold (
+            onSuccess =  {
+                _effectFlow.emit(UiEffect.ShowToast("Добро пожаловать"))
 
                 val uid = firebaseUseCases.getUsersUid()
                 val fcmToken = firestoreUseCases.getInitialMessagingFcmToken()
-
-                coreStateUseCases.setUsername(authState.value.username)
-                coreStateUseCases.setEmail(authState.value.email)
-                coreStateUseCases.setUserId(uid)
                 firestoreUseCases.createUser(
                     CoreState(
                         userId = uid,
-                        username = authState.value.username,
-                        email = authState.value.email,
+                        username = authState.value.username.trim(),
+                        email = authState.value.email.trim(),
                         fcmToken = fcmToken
                     )
                 )
-            }
-            result.isFailure -> {
-                val exception = result.exceptionOrNull()
 
-                when(exception) {
-                    is FirebaseAuthUserCollisionException -> {
-                        _toastFlow.emit(
-                            "Пользоватьель с такой почтой уже существует"
-                        )
+                val syncResult = authUseCases.syncUserSession(authState.value.email.trim(), authState.value.username.trim())
+
+                syncResult.fold(
+                    onSuccess = {
+                        _effectFlow.emit(UiEffect.NavigateTo(Screen.HomeScreen))
+                    },
+                    onFailure = {
+                        _effectFlow.emit(UiEffect.ShowToast("Ошибка сохранения локальной сессии"))
                     }
-                    is FirebaseAuthInvalidCredentialsException -> {
-                        _toastFlow.emit(
-                            "Неверный формат почты"
-                        )
-                    }
+                )
+            },
+            onFailure =  { exception ->
+                val errorMessage = when(exception) {
+                    is FirebaseAuthUserCollisionException -> "Пользователь с такой почтой уже существует"
+                    is FirebaseAuthInvalidCredentialsException -> "Неверный формат почты"
                     else -> {
-                        _toastFlow.emit("Неправильно введена почта или пароль")
-                        Log.d(tag, exception?.message.toString())
+                        Log.d(tag, exception.message.toString())
+                        "Неправильно введена почта или пароль"
                     }
                 }
+                _effectFlow.emit(UiEffect.ShowToast(errorMessage))
             }
-        }
+        )
     }
-
-    private fun isPasswordSuitable(password: String) : Boolean {
-        return password.length >= 6
-    }
-
 }

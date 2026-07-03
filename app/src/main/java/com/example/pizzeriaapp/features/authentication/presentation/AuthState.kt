@@ -1,7 +1,8 @@
 package com.example.pizzeriaapp.features.authentication.presentation
 
 data class AuthState(
-    var username: String = "",
-    var email: String = "",
-    var password: String = ""
+    val username: String = "",
+    val email: String = "",
+    val password: String = "",
+    val isLoading: Boolean = false
 )

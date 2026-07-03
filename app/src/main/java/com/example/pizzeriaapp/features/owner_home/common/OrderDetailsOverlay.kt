@@ -1,10 +1,12 @@
 package com.example.pizzeriaapp.features.owner_home.common
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,14 +16,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,240 +33,180 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.common.CustomButton
-import com.example.pizzeriaapp.features.owner_home.OwnerHomeScreenEvents
 import com.example.pizzeriaapp.features.owner_home.domain.OrderState
 import com.example.pizzeriaapp.features.owner_home.domain.OrderStatus
-import com.example.pizzeriaapp.util.Constants.EXPAND_SCALE_TIME
-import kotlinx.coroutines.delay
+import com.example.pizzeriaapp.features.ui.theme.ApprovalGreen
 
 @Composable
 fun OrderDetailsOverlay(
-    event: (OwnerHomeScreenEvents) -> Unit,
+    onAcceptOrderClicked: (OrderState) -> Unit,
+    onDeclineOrderClicked: (OrderState) -> Unit,
+    onFinishOrderClicked: (OrderState) -> Unit,
     state: OrderState,
     onDismiss: () -> Unit
 ) {
-    var showDialog by remember {
-        mutableStateOf(DialogStatus.NONE)
-    }
-
+    var showDialog by remember { mutableStateOf(DialogStatus.NONE) }
+    val visibleState = remember { MutableTransitionState(false) }
     val scroll = rememberScrollState()
-    var toExpand by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(
-        targetValue = if (toExpand) 1f else 0f,
-        animationSpec = tween(EXPAND_SCALE_TIME)
-    )
 
     LaunchedEffect(Unit) {
-        toExpand = true
+        visibleState.targetState = true
     }
 
-    LaunchedEffect(toExpand) {
-        if (!toExpand) {
-            delay(EXPAND_SCALE_TIME.toLong())
+    LaunchedEffect(visibleState.isIdle, visibleState.currentState) {
+        if (visibleState.isIdle && !visibleState.currentState) {
             onDismiss()
         }
+    }
+
+    val closeOverlay = {
+        visibleState.targetState = false
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(0.6f * scale))
+            .background(Color.Black.copy(0.6f))
             .pointerInput(Unit) {
                 detectTapGestures(onTap = {
-                    toExpand = false
+                    closeOverlay()
                 })
             },
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.88f * scale)
-                .fillMaxHeight(0.55f * scale)
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(colorResource(R.color.white))
+        AnimatedVisibility(
+            visibleState = visibleState,
+            enter = scaleIn(animationSpec = tween(250)),
+            exit = scaleOut(animationSpec = tween(150))
         ) {
-            Column(
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .fillMaxWidth(0.88f)
+                    .fillMaxHeight(0.55f)
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .pointerInput(Unit) {
+                        detectTapGestures(onTap = {})
+                    }
             ) {
-                Text(
-                    text = "Заказ",
-                    color = colorResource(R.color.mainTextColor),
-                    fontSize = MaterialTheme.typography.displaySmall.fontSize * scale,
-                    fontWeight = FontWeight.W500
-                )
-                Spacer(modifier = Modifier.height(8.dp))
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.Start
+                        .padding(top = 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = "Имя: ${state.name}",
-                        color = colorResource(R.color.mainTextColor),
-                        fontSize = MaterialTheme.typography.titleLarge.fontSize * scale,
-                        fontWeight = FontWeight(450)
+                        text = "Заказ",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = MaterialTheme.typography.displaySmall.fontSize,
+                        fontWeight = FontWeight.W500
                     )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = "Номер: ${state.phoneNumber}",
-                        color = colorResource(R.color.mainTextColor),
-                        fontSize = MaterialTheme.typography.titleLarge.fontSize * scale,
-                        fontWeight = FontWeight(450)
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = "Адресс: ${state.adress}",
-                        color = colorResource(R.color.mainTextColor),
-                        fontSize = MaterialTheme.typography.titleLarge.fontSize * scale,
-                        fontWeight = FontWeight(450)
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = "Позиции:",
-                        color = colorResource(R.color.mainTextColor),
-                        fontSize = MaterialTheme.typography.titleLarge.fontSize * scale,
-                        fontWeight = FontWeight(450)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Column (
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Column(
                         modifier = Modifier
-                            .heightIn(0.dp, 80.dp)
-                            .verticalScroll(scroll)
-                    ){
-                        repeat(state.dishes.size) { dish ->
+                            .fillMaxSize()
+                            .weight(1f, fill = false)
+                            .padding(16.dp)
+                            .verticalScroll(scroll),
+                        horizontalAlignment = Alignment.Start,
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+
+                        TextInfoRow(label = "Имя", value = state.name)
+                        TextInfoRow(label = "Номер", value = state.phoneNumber)
+                        TextInfoRow(label = "Адрес", value = state.adress)
+
+                        Text(
+                            text = "Блюда:",
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontSize = MaterialTheme.typography.titleLarge.fontSize,
+                            fontWeight = FontWeight(450)
+                        )
+
+                        state.dishes.forEachIndexed { index, dish ->
                             Text(
-                                text = "${dish+1}) ${state.dishes[dish].name} ${state.dishes[dish].quantity}x",
-                                color = colorResource(R.color.mainTextColor),
-                                fontSize = MaterialTheme.typography.titleLarge.fontSize * scale * 0.8,
+                                text = "${index + 1}) ${dish.name} - ${dish.quantity} шт.",
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontSize = MaterialTheme.typography.titleLarge.fontSize * 0.8,
                                 fontWeight = FontWeight(450)
                             )
                         }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = "Сумма: ${state.price} MDL",
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontSize = MaterialTheme.typography.titleLarge.fontSize,
+                            fontWeight = FontWeight(450)
+                        )
                     }
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = "Сумма: ${state.price} MDL",
-                        color = colorResource(R.color.mainTextColor),
-                        fontSize = MaterialTheme.typography.titleLarge.fontSize * scale,
-                        fontWeight = FontWeight(450)
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize(),
-                        verticalArrangement = Arrangement.Bottom
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ){
-                            if(state.status == OrderStatus.PENDING) {
-                                CustomButton(
-                                    modifier = Modifier.weight(0.4f),
-                                    text = "Отклонить",
-                                    height = 55.dp,
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                    color = colorResource(R.color.decliningRed),
-                                    onClick = {
-                                        showDialog = DialogStatus.REJECT
-                                    }
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                CustomButton(
-                                    modifier = Modifier.weight(0.4f),
-                                    text = "Принять",
-                                    height = 55.dp,
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                    color = colorResource(R.color.approvalGreen),
-                                    onClick = {
-                                        showDialog = DialogStatus.ACCEPT
-                                    }
-                                )
-                            } else {
-                                CustomButton(
-                                    modifier = Modifier.weight(0.4f),
-                                    text = "Доставлено",
-                                    height = 55.dp,
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                    onClick = {
-                                        showDialog = DialogStatus.DELIVERED
-                                    }
-                                )
-                            }
-
-                            if(showDialog != DialogStatus.NONE){
-                                when(showDialog){
-                                    DialogStatus.NONE -> TODO()
-                                    DialogStatus.ACCEPT -> {
-                                        CustomAlertDialog(
-                                            onDismissRequest = {
-                                                showDialog = DialogStatus.NONE
-                                            },
-                                            onConfirmClicked = {
-                                                event(OwnerHomeScreenEvents.OnAcceptOrderClicked(state))
-                                                showDialog = DialogStatus.NONE
-                                                toExpand = false
-                                            },
-                                            onDismissClicked = {
-                                                showDialog = DialogStatus.NONE
-                                            },
-                                            text = "принять заказ"
-                                        )
-
-                                    }
-                                    DialogStatus.REJECT -> {
-                                        CustomAlertDialog(
-                                            onDismissRequest = {
-                                                showDialog = DialogStatus.NONE
-                                            },
-                                            onConfirmClicked = {
-                                                event(OwnerHomeScreenEvents.OnDeclineOrderClicked(state))
-                                                showDialog = DialogStatus.NONE
-                                                toExpand = false
-                                            },
-                                            onDismissClicked = {
-                                                showDialog = DialogStatus.NONE
-                                            },
-                                            text = "отклонить заказ"
-                                        )
-                                    }
-                                    DialogStatus.DELIVERED -> {
-                                        CustomAlertDialog(
-                                            onDismissRequest = {
-                                                showDialog = DialogStatus.NONE
-                                            },
-                                            onConfirmClicked = {
-                                                event(
-                                                    OwnerHomeScreenEvents.OnFinishOrderClicked(
-                                                        state
-                                                    )
-                                                )
-                                                showDialog = DialogStatus.NONE
-                                                toExpand = false
-                                            },
-                                            onDismissClicked = {
-                                                showDialog = DialogStatus.NONE
-                                            },
-                                            text = "подтвердить доставку заказа"
-                                        )
-                                    }
-
-                                }
-                            }
+                        if (state.status == OrderStatus.PENDING) {
+                            CustomButton(
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                text = "Отклонить",
+                                shape = MaterialTheme.shapes.extraLarge,
+                                contentColor = MaterialTheme.colorScheme.error,
+                                containerColor = MaterialTheme.colorScheme.error,
+                                onClick = { showDialog = DialogStatus.REJECT }
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            CustomButton(
+                                modifier = Modifier.weight(1f).height(50.dp),
+                                text = "Принять",
+                                shape = MaterialTheme.shapes.extraLarge,
+                                contentColor = ApprovalGreen,
+                                containerColor = ApprovalGreen,
+                                onClick = { showDialog = DialogStatus.ACCEPT }
+                            )
+                        } else {
+                            CustomButton(
+                                modifier = Modifier.fillMaxWidth().height(50.dp),
+                                text = "Доставлено",
+                                shape = MaterialTheme.shapes.extraLarge,
+                                onClick = { showDialog = DialogStatus.DELIVERED }
+                            )
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showDialog != DialogStatus.NONE) {
+        val dialogText = when (showDialog) {
+            DialogStatus.ACCEPT -> "принять заказ"
+            DialogStatus.REJECT -> "отклонить заказ"
+            DialogStatus.DELIVERED -> "подтвердить доставку заказа"
+            else -> ""
+        }
+
+        CustomAlertDialog(
+            onDismissRequest = { showDialog = DialogStatus.NONE },
+            onConfirmClicked = {
+                when (showDialog) {
+                    DialogStatus.ACCEPT -> onAcceptOrderClicked(state)
+                    DialogStatus.REJECT -> onDeclineOrderClicked(state)
+                    DialogStatus.DELIVERED -> onFinishOrderClicked(state)
+                    else -> {}
+                }
+                showDialog = DialogStatus.NONE
+                closeOverlay()
+            },
+            onDismissClicked = { showDialog = DialogStatus.NONE },
+            text = dialogText
+        )
     }
 }
 
@@ -277,4 +215,14 @@ enum class DialogStatus {
     ACCEPT,
     REJECT,
     DELIVERED
+}
+
+@Composable
+fun TextInfoRow(label: String, value: String) {
+    Text(
+        text = "$label: $value",
+        color = MaterialTheme.colorScheme.onBackground,
+        fontSize = MaterialTheme.typography.titleLarge.fontSize,
+        fontWeight = FontWeight(450)
+    )
 }

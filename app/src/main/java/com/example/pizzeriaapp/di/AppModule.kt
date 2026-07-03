@@ -8,6 +8,9 @@ import com.example.pizzeriaapp.data.repository.LocalDataStoreImplementation
 import com.example.pizzeriaapp.domain.repository.AuthRepository
 import com.example.pizzeriaapp.domain.repository.FirestoreRepository
 import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
+import com.example.pizzeriaapp.domain.usecases.auth.AuthUseCases
+import com.example.pizzeriaapp.domain.usecases.auth.SyncUserSession
+import com.example.pizzeriaapp.domain.usecases.auth.ValidateRegistrationInput
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.corestate.GetAdress
 import com.example.pizzeriaapp.domain.usecases.corestate.GetEmail
@@ -25,8 +28,6 @@ import com.example.pizzeriaapp.domain.usecases.firebase.IsLoggedIn
 import com.example.pizzeriaapp.domain.usecases.firebase.LogOut
 import com.example.pizzeriaapp.domain.usecases.firebase.Login
 import com.example.pizzeriaapp.domain.usecases.firebase.Register
-import com.example.pizzeriaapp.domain.usecases.firebase.SendVerificationCode
-import com.example.pizzeriaapp.domain.usecases.firebase.VerifyCode
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateListener
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateOrder
 import com.example.pizzeriaapp.domain.usecases.firestore.CreateUser
@@ -36,11 +37,13 @@ import com.example.pizzeriaapp.domain.usecases.firestore.GetFcmToken
 import com.example.pizzeriaapp.domain.usecases.firestore.GetInitialMessagingFcmToken
 import com.example.pizzeriaapp.domain.usecases.firestore.GetPhoneNumber
 import com.example.pizzeriaapp.domain.usecases.firestore.GetPhoneNumberVerificationState
-import com.example.pizzeriaapp.domain.usecases.firestore.SendNotification
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdateFcmToken
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdatePhoneNumber
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdatePhoneNumberVerificationState
 import com.example.pizzeriaapp.domain.usecases.firestore.UpdateStatus
+import com.example.pizzeriaapp.domain.usecases.home.HomeUseCases
+import com.example.pizzeriaapp.domain.usecases.home.SendSms
+import com.example.pizzeriaapp.domain.usecases.home.ValidateOrderInput
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
@@ -95,8 +98,7 @@ object AppModule {
     fun provideFirestoreRepository(
         firestore: FirebaseFirestore,
         messaging: FirebaseMessaging,
-        api: BackendApi
-    ) : FirestoreRepository = FirestoreRepositoryImplementation(firestore,messaging, api)
+    ) : FirestoreRepository = FirestoreRepositoryImplementation(firestore,messaging)
 
     @Provides
     @Singleton
@@ -107,9 +109,7 @@ object AppModule {
         login = Login(authRepository),
         isLoggedIn = IsLoggedIn(authRepository),
         logOut = LogOut(authRepository),
-        getUsersUid = GetUsersUid(authRepository),
-        sendVerificationCode = SendVerificationCode(authRepository),
-        verifyCode = VerifyCode(authRepository)
+        getUsersUid = GetUsersUid(authRepository)
     )
 
     @Provides
@@ -142,10 +142,29 @@ object AppModule {
         updateFcmToken = UpdateFcmToken(firestoreRepository),
         getFcmToken = GetFcmToken(firestoreRepository),
         getInitialMessagingFcmToken = GetInitialMessagingFcmToken(firestoreRepository),
-        sendNotification = SendNotification(firestoreRepository),
         getPhoneNumberVerificationState = GetPhoneNumberVerificationState(firestoreRepository),
         updatePhoneNumberVerificationState = UpdatePhoneNumberVerificationState(firestoreRepository),
         getPhoneNumber = GetPhoneNumber(firestoreRepository),
         updatePhoneNumber = UpdatePhoneNumber(firestoreRepository)
+    )
+
+    @Provides
+    @Singleton
+    fun provideAuthUseCases(
+        firebaseUseCases: FirebaseUseCases,
+        coreStateUseCases: CoreStateUseCases,
+        firestoreUseCases: FirestoreUseCases
+    ) : AuthUseCases = AuthUseCases (
+        syncUserSession = SyncUserSession(firebaseUseCases,coreStateUseCases,firestoreUseCases),
+        validateRegistrationInput = ValidateRegistrationInput()
+    )
+
+    @Provides
+    @Singleton
+    fun provideHoneUseCases(
+        api: BackendApi
+    ) : HomeUseCases = HomeUseCases(
+        validateOrderInput = ValidateOrderInput(),
+        sendSms = SendSms(api)
     )
 }

@@ -26,10 +26,11 @@ fun Modifier.shimmerEffect(
     var size by remember {
         mutableStateOf(IntSize.Zero)
     }
+
     val transition = rememberInfiniteTransition()
     val startOffsetX by transition.animateFloat(
-        initialValue = ( -3 * size.width.toFloat()).toFloat(),
-        targetValue = (3 * size.width.toFloat()).toFloat(),
+        initialValue = ( -3 * size.width.toFloat()),
+        targetValue = (3 * size.width.toFloat()),
         animationSpec = infiniteRepeatable(
             animation = tween (
                 durationMillis = 3500,
@@ -39,14 +40,15 @@ fun Modifier.shimmerEffect(
         )
     )
 
-    background(
-        brush = Brush.linearGradient(
-            colors = colors,
-            start = Offset(startOffsetX, 0f),
-            end = Offset(startOffsetX + size.width.toFloat(), size.height.toFloat())
-        )
-    )
+    this
         .onGloballyPositioned {
             size = it.size
         }
+        .background(
+             brush = Brush.linearGradient(
+               colors = colors,
+               start = Offset(startOffsetX, 0f),
+               end = Offset(startOffsetX + size.width.toFloat(), size.height.toFloat())
+            )
+        )
 }

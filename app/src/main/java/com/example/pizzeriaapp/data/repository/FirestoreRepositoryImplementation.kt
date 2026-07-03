@@ -1,9 +1,6 @@
 package com.example.pizzeriaapp.data.repository
 
 import android.util.Log
-import com.example.pizzeriaapp.data.remote.api.BackendApi
-import com.example.pizzeriaapp.data.remote.dto.NotificationBody
-import com.example.pizzeriaapp.data.remote.dto.SendMessageDto
 import com.example.pizzeriaapp.domain.models.CoreState
 import com.example.pizzeriaapp.domain.repository.FirestoreRepository
 import com.example.pizzeriaapp.features.owner_home.domain.OrderState
@@ -12,31 +9,33 @@ import com.example.pizzeriaapp.util.Constants.FIRESTORE_ORDERS_COLLECTION
 import com.example.pizzeriaapp.util.Constants.FIRESTORE_USERS_COLLECTION
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.tasks.await
-import okio.IOException
-import retrofit2.HttpException
+import kotlinx.coroutines.withContext
 
+@Suppress("kotlin:S6310")
 class FirestoreRepositoryImplementation(
     private val firebaseFirestore: FirebaseFirestore,
     private val firebaseMessaging: FirebaseMessaging,
-    private val api: BackendApi
 ): FirestoreRepository {
 
-    override suspend fun createOrder(order: OrderState) : Result<String> {
-        try {
-            val docRef = firebaseFirestore.collection(FIRESTORE_ORDERS_COLLECTION).document()
-            val orderWithId = order.copy(orderId = docRef.id)
-            docRef.set(orderWithId).await()
+    override suspend fun createOrder(order: OrderState): Result<String> =
+        withContext(Dispatchers.IO) {
+            try {
+                val docRef = firebaseFirestore.collection(FIRESTORE_ORDERS_COLLECTION).document()
+                val orderWithId = order.copy(orderId = docRef.id)
+                docRef.set(orderWithId).await()
 
-            return Result.success(docRef.id)
-        } catch(e: Exception) {
-            return Result.failure(e)
+                Result.success(docRef.id)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
         }
-    }
 
     override fun createListener(): Flow<Result<List<OrderState>>> = callbackFlow {
         val registration = firebaseFirestore
@@ -60,26 +59,10 @@ class FirestoreRepositoryImplementation(
         awaitClose {
             registration.remove()
         }
-    }
+    }.flowOn(Dispatchers.IO)
 
-    override suspend fun updateStatus(
-        orderId: String,
-        newStatus: OrderStatus
-    ): Result<Unit> {
-        return try {
-            firebaseFirestore.collection(FIRESTORE_ORDERS_COLLECTION)
-                .document(orderId)
-                .update("status", newStatus.name)
-                .await()
-
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    override suspend fun deleteOrder(orderId: String): Result<Unit> {
-        return try {
+    override suspend fun deleteOrder(orderId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
             firebaseFirestore.collection(FIRESTORE_ORDERS_COLLECTION)
                 .document(orderId)
                 .delete()
@@ -91,8 +74,8 @@ class FirestoreRepositoryImplementation(
         }
     }
 
-    override suspend fun createUser(user: CoreState): Result<Unit> {
-        return try {
+    override suspend fun createUser(user: CoreState): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
             firebaseFirestore.collection(FIRESTORE_USERS_COLLECTION)
                 .document(user.userId)
                 .set(user)
@@ -107,40 +90,51 @@ class FirestoreRepositoryImplementation(
     override suspend fun getInitialMessagingFcmToken(
         maxAttempts: Int,
         delayMs: Long
-    ) : String {
-        repeat(maxAttempts - 1) {
-            val token = firebaseMessaging.token.await()
-            if(!token.isNullOrBlank()) return token
+    ): String = withContext(Dispatchers.IO) {
 
-            delay(delayMs)
+        repeat(maxAttempts) { attempt ->
+            try {
+                val token = firebaseMessaging.token.await()
+                if (!token.isNullOrBlank()) {
+                    return@withContext token
+                }
+            } catch (e: Exception) {
+                Log.e("FCM_TOKEN", "Попытка ${attempt + 1} провалилась: ${e.message}")
+            }
+
+            if (attempt < maxAttempts - 1) {
+                delay(delayMs)
+            }
         }
 
-        return firebaseMessaging.token.await()
+        return@withContext firebaseMessaging.token.await()
     }
 
-    override suspend fun sendNotification(
-        token: String,
-        title: String,
-        body: String
-    ) {
-        val messageDto = SendMessageDto(
-            to = token,
-            notification = NotificationBody(
-                title = title,
-                body = body
-            )
-        )
 
+    override suspend fun <T : Any> updateField(
+        collectionPath: String,
+        documentId: String,
+        field: String,
+        newValue: T
+    ): Result<Unit> = withContext(Dispatchers.IO){
         try {
-            api.sendMessage(messageDto)
-        } catch (e: IOException) {
-            Log.d("api failed sending message io", "${e.message}")
-        } catch (e: HttpException) {
-            Log.d("api failed sending message http", "${e.message}")
+            firebaseFirestore
+                .collection(collectionPath)
+                .document(documentId)
+                .update(field, newValue)
+                .await()
+
+            Result.success(Unit)
+        }  catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
-    override suspend fun getUsersStringField(uid: String, field: String): Result<String> {
+    override suspend fun <T : Any> getUsersField(
+        uid: String,
+        field: String,
+        clazz: Class<T>
+    ): Result<T> = withContext(Dispatchers.IO) {
         try {
             val snapshot = firebaseFirestore
                 .collection(FIRESTORE_USERS_COLLECTION)
@@ -148,68 +142,12 @@ class FirestoreRepositoryImplementation(
                 .get()
                 .await()
 
-            val value = snapshot.getString(field)
+            val value = snapshot.get(field, clazz)
 
-            return if(value != null) Result.success(value)
-            else Result.failure(Exception("$field is null"))
-        } catch(e: Exception) {
-            return Result.failure(e)
-        }
-    }
-
-    override suspend fun updateUsersStringField(
-        uid: String,
-        field: String,
-        newValue: String
-    ): Result<Unit> {
-        try {
-            firebaseFirestore
-                .collection(FIRESTORE_USERS_COLLECTION)
-                .document(uid)
-                .update(field, newValue)
-                .await()
-
-            return Result.success(Unit)
+            if (value != null) Result.success(value)
+            else Result.failure(Exception("$field is null or wrong type"))
         } catch (e: Exception) {
-            return Result.failure(e)
-        }
-    }
-
-    override suspend fun getUsersBooleanField(
-        uid: String,
-        field: String
-    ): Result<Boolean> {
-        try {
-            val snapshot = firebaseFirestore
-                .collection(FIRESTORE_USERS_COLLECTION)
-                .document(uid)
-                .get()
-                .await()
-
-            val value = snapshot.getBoolean(field)
-
-            return if(value != null) Result.success(value)
-            else Result.failure(Exception("$field is null"))
-        } catch(e: Exception) {
-            return Result.failure(e)
-        }
-    }
-
-    override suspend fun updateUsersBooleanField(
-        uid: String,
-        field: String,
-        newValue: Boolean
-    ): Result<Unit> {
-        try {
-            firebaseFirestore
-                .collection(FIRESTORE_USERS_COLLECTION)
-                .document(uid)
-                .update(field, newValue)
-                .await()
-
-            return Result.success(Unit)
-        } catch (e: Exception) {
-            return Result.failure(e)
+            Result.failure(e)
         }
     }
 

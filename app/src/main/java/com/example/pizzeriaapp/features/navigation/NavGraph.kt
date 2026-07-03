@@ -1,27 +1,20 @@
 package com.example.pizzeriaapp.features.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.painterResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.home.presentation.screens.HomeScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.LoginScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.RegistrationScreen
 import com.example.pizzeriaapp.features.authentication.presentation.screens.WelcomingScreen
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.LoginScreenViewModel
 import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.RegistrationScreenViewModel
-import com.example.pizzeriaapp.features.authentication.presentation.viewmodels.WelcomingScreenViewModel
-import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.home.presentation.viewmodels.HomeScreenViewModel
-import com.example.pizzeriaapp.features.owner_home.OwnerHomeScreenEvents
-import com.example.pizzeriaapp.features.owner_home.common.OrderCard
-import com.example.pizzeriaapp.features.owner_home.domain.OrderState
 import com.example.pizzeriaapp.features.owner_home.presentation.OwnerHomeScreen
 import com.example.pizzeriaapp.features.owner_home.viewmodels.OwnerHomeScreenViewModel
 
@@ -37,63 +30,69 @@ fun NavGraph(startDestination: Screen) {
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<Screen.WelcomingScreen> {
-                val viewModel: WelcomingScreenViewModel = hiltViewModel()
                 WelcomingScreen(
-                    event = { viewModel.onEvent(events = it,backStack) }
+                    onNavigateToLogin = { backStack.add(Screen.LoginScreen) },
+                    onNavigateToRegistration = { backStack.add(Screen.RegistrationScreen) }
                 )
             }
 
             entry<Screen.RegistrationScreen> {
                 val viewModel: RegistrationScreenViewModel = hiltViewModel()
-                val state by viewModel.authState.collectAsState()
-                val toastFlow = viewModel.toastFlow
+                val state by viewModel.authState.collectAsStateWithLifecycle()
+                val effectFlow = viewModel.effectFlow
                 RegistrationScreen(
                     state = state,
-                    event = { viewModel.onEvent(event = it,backStack) },
-                    toastFlow = toastFlow
+                    event = { viewModel.onEvent(event = it) },
+                    effectFlow = effectFlow,
+                    onNavigateTo = { screen ->
+                        backStack.clear()
+                        backStack.add(screen)
+                    }
                 )
             }
 
             entry<Screen.LoginScreen> {
                 val viewModel: LoginScreenViewModel = hiltViewModel()
-                val state by viewModel.state.collectAsState()
-                val toastFloat = viewModel.toastFlow
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                val effectFlow = viewModel.effectFlow
                 LoginScreen(
                     state = state,
-                    event = { viewModel.onEvent(event = it, backStack) },
-                    toastFlow = toastFloat
+                    event = { viewModel.onEvent(event = it) },
+                    effectFlow = effectFlow,
+                    onNavigateTo = { screen ->
+                        backStack.clear()
+                        backStack.add(screen)
+                    }
                 )
             }
 
             entry<Screen.HomeScreen> {
                 val viewModel: HomeScreenViewModel = hiltViewModel()
-                val cartDishes = viewModel.cartDishes
-                val finalPrice = viewModel.finalPrice
-                val toastFlow = viewModel.toastFlow
-                val orderState by viewModel.orderState.collectAsState()
-                val smsCode by viewModel.smsCode.collectAsState()
-                val isPhoneNumberVerified by viewModel.isPhoneNumberVerified.collectAsState()
-                val infoFlow = viewModel.infoFlow
+                val homeState by viewModel.homeState.collectAsStateWithLifecycle()
+                val effectFlow = viewModel.effectFlow
                 HomeScreen(
-                    event = { viewModel.onEvent(event = it, backStack) },
-                    cartDishes = cartDishes,
-                    finalPrice = finalPrice.intValue,
-                    toastFlow = toastFlow,
-                    orderState = orderState,
-                    smsCode = smsCode,
-                    isPhoneNumberVerified = isPhoneNumberVerified,
-                    infoFlow = infoFlow
+                    event = { viewModel.onEvent(event = it) },
+                    effectFlow = effectFlow,
+                    onNavigateTo = { screen ->
+                        backStack.clear()
+                        backStack.add(screen)
+                    },
+                    homeState = homeState
                 )
             }
 
             entry<Screen.OwnerHomeScreen> {
                 val viewModel: OwnerHomeScreenViewModel = hiltViewModel()
-                val orders = viewModel.orders
-                val toastFlow = viewModel.toastFlow
+                val orders by viewModel.orders.collectAsStateWithLifecycle()
+                val effectFlow = viewModel.effectFlow
                 OwnerHomeScreen(
-                    event = { viewModel.onEvent(events = it, backStack) },
+                    event = { viewModel.onEvent(events = it) },
                     orders = orders,
-                    toastFlow = toastFlow
+                    effectFlow = effectFlow,
+                    onNavigateTo = { screen ->
+                        backStack.clear()
+                        backStack.add(screen)
+                    }
                 )
             }
         }

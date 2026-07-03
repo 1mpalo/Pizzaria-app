@@ -6,11 +6,13 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
+import com.example.pizzeriaapp.domain.usecases.auth.AuthUseCases
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
 import com.example.pizzeriaapp.features.authentication.presentation.AuthState
 import com.example.pizzeriaapp.features.authentication.presentation.LoginScreenEvents
+import com.example.pizzeriaapp.features.common.UiEffect
 import com.example.pizzeriaapp.features.navigation.Screen
 import com.example.pizzeriaapp.util.Constants.OWNER_EMAIL
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -26,28 +28,21 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginScreenViewModel @Inject constructor(
     private val firebaseUseCases: FirebaseUseCases,
-    private val coreStateUseCases: CoreStateUseCases,
-    private val firestoreUseCases: FirestoreUseCases
+    private val authUseCases: AuthUseCases
 ) : ViewModel() {
 
     val tag: String = "LoginScreenViewModel"
     private var _state = MutableStateFlow(AuthState())
     val state = _state.asStateFlow()
 
-    private val _toastFlow = MutableSharedFlow<String>(replay = 0)
-    val toastFlow = _toastFlow.asSharedFlow()
+    private val _effectFlow = MutableSharedFlow<UiEffect>(replay = 0)
+    val effectFlow = _effectFlow.asSharedFlow()
 
-    fun onEvent(event: LoginScreenEvents, backStack: SnapshotStateList<Screen>) {
+    fun onEvent(event: LoginScreenEvents) {
         when(event) {
-            is LoginScreenEvents.OnEmailChange -> {
-                onEmailChange(email = event.email)
-            }
-            is LoginScreenEvents.OnPasswordChange -> {
-                onPasswordChange(password = event.password)
-            }
-            is LoginScreenEvents.OnLoginButtonClicked -> {
-                onLoginClicked(backStack)
-            }
+            is LoginScreenEvents.OnEmailChange -> onEmailChange(email = event.email)
+            is LoginScreenEvents.OnPasswordChange -> onPasswordChange(password = event.password)
+            is LoginScreenEvents.OnLoginButtonClicked -> onLoginClicked()
         }
     }
 
@@ -59,53 +54,58 @@ class LoginScreenViewModel @Inject constructor(
         _state.value = _state.value.copy(password = password)
     }
 
-    private fun onLoginClicked(backStack: SnapshotStateList<Screen>) {
+    private fun onLoginClicked() {
+
+        if(state.value.isLoading) return
+
         viewModelScope.launch {
+
+            _state.value = _state.value.copy(isLoading = true)
+
             val result = firebaseUseCases.login(
                 email = state.value.email,
                 password = state.value.password
             )
-            errorHandling(result,backStack)
+
+            handleLoginResult(result)
+
+            _state.value = _state.value.copy(isLoading = false)
         }
     }
 
-    private suspend fun errorHandling(result: Result<Boolean>, backStack: SnapshotStateList<Screen>) {
-        when {
-            result.isSuccess -> {
-                backStack.clear()
-                _toastFlow.emit("Добро пожаловать")
+    private suspend fun handleLoginResult(result: Result<Boolean>) {
+        result.fold (
+            onSuccess =  {
+                val syncResult = authUseCases.syncUserSession(state.value.email)
 
-                if(state.value.email == OWNER_EMAIL) backStack.add(Screen.OwnerHomeScreen)
-                else backStack.add(Screen.HomeScreen)
-
-                val fcmToken = firestoreUseCases.getInitialMessagingFcmToken()
-
-                val uid = firebaseUseCases.getUsersUid()
-                coreStateUseCases.setEmail(state.value.email)
-                coreStateUseCases.setUserId(uid)
-                firestoreUseCases.updateFcmToken(
-                    uid = uid,
-                    newFcmToken = fcmToken
+                syncResult.fold(
+                    onSuccess = {
+                        _effectFlow.emit(UiEffect.ShowToast("Добро пожаловать"))
+                        val targetScreen = if(state.value.email == OWNER_EMAIL) {
+                            Screen.OwnerHomeScreen
+                        }
+                        else {
+                            Screen.HomeScreen
+                        }
+                        _effectFlow.emit(UiEffect.NavigateTo(targetScreen))
+                    },
+                    onFailure = {
+                        _effectFlow.emit(UiEffect.ShowToast("Ошибка синхронизации данных"))
+                    }
                 )
-                //just get all the users info from firestore
-            }
-            result.isFailure -> {
-                val exception = result.exceptionOrNull()
 
-                when(exception) {
-                    is FirebaseAuthInvalidUserException -> {
-                        _toastFlow.emit("Пользователь не найден")
-                    }
-                    is FirebaseAuthInvalidCredentialsException -> {
-                        _toastFlow.emit("Неверный логин или пароль")
-                    }
+            },
+            onFailure = { exception ->
+                val errorMessage = when(exception) {
+                    is FirebaseAuthInvalidUserException -> "Пользователь не найден"
+                    is FirebaseAuthInvalidCredentialsException -> "Неверный логин или пароль"
                     else -> {
-                        _toastFlow.emit("Неизвестная ошибка")
                         Log.d(tag, exception?.message.toString())
+                        "Неизвестная ошибка"
                     }
                 }
+                _effectFlow.emit(UiEffect.ShowToast(errorMessage))
             }
-        }
+        )
     }
-
 }

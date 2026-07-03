@@ -1,6 +1,8 @@
 package com.example.pizzeriaapp.domain.usecases.firestore
 
 import com.example.pizzeriaapp.domain.repository.FirestoreRepository
+import com.example.pizzeriaapp.util.Constants.FCM_TOKEN
+import com.example.pizzeriaapp.util.Constants.FIRESTORE_USERS_COLLECTION
 import com.example.pizzeriaapp.util.Constants.PHONE_NUMBER
 
 class UpdatePhoneNumber(
@@ -8,7 +10,12 @@ class UpdatePhoneNumber(
 ) {
 
     suspend operator fun invoke(uid: String, phoneNumber: String) : Result<Unit> {
-        return firestoreRepository.updateUsersStringField(uid = uid, newValue = phoneNumber, field = PHONE_NUMBER)
+        return firestoreRepository.updateField(
+            FIRESTORE_USERS_COLLECTION,
+            uid,
+            PHONE_NUMBER,
+            phoneNumber
+        )
     }
 
 }

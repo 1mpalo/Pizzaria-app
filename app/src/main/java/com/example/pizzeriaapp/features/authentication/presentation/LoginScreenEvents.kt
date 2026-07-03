@@ -1,8 +1,8 @@
 package com.example.pizzeriaapp.features.authentication.presentation
 
-sealed class LoginScreenEvents {
+sealed interface LoginScreenEvents {
 
-    data class OnEmailChange(val email: String) : LoginScreenEvents()
-    data class OnPasswordChange(val password: String) : LoginScreenEvents()
-    object OnLoginButtonClicked : LoginScreenEvents()
+    data class OnEmailChange(val email: String) : LoginScreenEvents
+    data class OnPasswordChange(val password: String) : LoginScreenEvents
+    data object OnLoginButtonClicked : LoginScreenEvents
 }

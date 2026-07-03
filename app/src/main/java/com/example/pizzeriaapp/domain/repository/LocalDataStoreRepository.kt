@@ -1,19 +1,44 @@
 package com.example.pizzeriaapp.domain.repository
 
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 
 interface LocalDataStoreRepository {
 
-    suspend fun setInt(key: String, value: Int)
-    fun getInt(key: String) : Flow<Int>
+    suspend fun <T : Any> set(key: Preferences.Key<T>, value: T)
+    fun <T : Any> get(key: Preferences.Key<T>, defaultValue: T): Flow<T>
 
-    suspend fun setDouble(key: String, value: Double)
-    fun getDouble(key: String) : Flow<Double>
+}
 
-    suspend fun setBoolean(key: String, value: Boolean)
-    fun getBoolean(key: String) : Flow<Boolean>
+@Suppress("UNCHECKED_CAST")
+suspend inline fun <reified T : Any> LocalDataStoreRepository.setValue(key: String, value: T) {
+    val preferenceKey = when (T::class) {
+        String::class -> stringPreferencesKey(key)
+        Int::class -> intPreferencesKey(key)
+        Boolean::class -> booleanPreferencesKey(key)
+        Double::class -> doublePreferencesKey(key)
+        Float::class -> floatPreferencesKey(key)
+        else -> throw IllegalArgumentException("Неподдерживаемый тип")
+    } as Preferences.Key<T>
 
-    suspend fun setString(key: String, value: String)
-    fun getString(key: String) : Flow<String>
+    set(preferenceKey, value)
+}
 
+@Suppress("UNCHECKED_CAST")
+inline fun <reified T : Any> LocalDataStoreRepository.getValue(key: String, defaultValue: T): Flow<T> {
+    val preferenceKey = when (T::class) {
+        String::class -> stringPreferencesKey(key)
+        Int::class -> intPreferencesKey(key)
+        Boolean::class -> booleanPreferencesKey(key)
+        Double::class -> doublePreferencesKey(key)
+        Float::class -> floatPreferencesKey(key)
+        else -> throw IllegalArgumentException("Неподдерживаемый тип")
+    } as Preferences.Key<T>
+
+    return get(preferenceKey, defaultValue)
 }

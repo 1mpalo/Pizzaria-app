@@ -1,10 +1,8 @@
 package com.example.pizzeriaapp.features.authentication.presentation
 
-sealed class RegistrationScreenEvents {
-
-    data class OnUsernameChange(var username: String) : RegistrationScreenEvents()
-    data class OnEmailChange(var email: String) : RegistrationScreenEvents()
-    data class OnPasswordChange(var password: String) : RegistrationScreenEvents()
-    object OnRegistrationButtonClicked: RegistrationScreenEvents()
-
+sealed interface RegistrationScreenEvents {
+    data class OnUsernameChange(val username: String) : RegistrationScreenEvents
+    data class OnEmailChange(val email: String) : RegistrationScreenEvents
+    data class OnPasswordChange(val password: String) : RegistrationScreenEvents
+    data object OnRegistrationButtonClicked: RegistrationScreenEvents
 }

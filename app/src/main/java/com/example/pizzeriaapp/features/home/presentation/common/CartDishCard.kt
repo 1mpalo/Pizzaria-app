@@ -1,6 +1,5 @@
 package com.example.pizzeriaapp.features.home.presentation.common
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,12 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.pizzeriaapp.R
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.common.asPainter
 
@@ -42,69 +38,68 @@ fun CartDishCard(
     onAddClick: () -> Unit,
     onRemoveClick: () -> Unit,
     itemOfFood: ItemOfFood,
-    scale: Float
 ) {
     Card(
         modifier = Modifier
-            .fillMaxWidth(0.8f * scale)
-            .height(260.dp * scale),
+            .fillMaxWidth(0.8f)
+            .height(260.dp),
         elevation = CardDefaults.cardElevation(20.dp),
         shape = RoundedCornerShape(30.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize(scale)
-                .padding(12.dp * scale),
+                .fillMaxSize()
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.extraLarge)
-                    .fillMaxWidth(0.9f * scale)
-                    .fillMaxHeight(0.5f * scale),
+                    .fillMaxWidth(0.9f)
+                    .fillMaxHeight(0.5f),
                 painter = itemOfFood.painter.asPainter(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.height(12.dp * scale))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Column(
                 modifier = Modifier
-                    .fillMaxWidth(0.85f * scale)
-                    .fillMaxHeight(scale),
+                    .fillMaxWidth(0.85f)
+                    .fillMaxHeight(),
                 horizontalAlignment = Alignment.Start
             ) {
                 Text(
                     text = itemOfFood.name,
-                    color = colorResource(R.color.mainTextColor),
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight(450),
-                    fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.2 * scale
+                    fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.2
                 )
-                Spacer(modifier = Modifier.height(6.dp * scale))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "${itemOfFood.price * itemOfFood.quantity} MDL",
-                    color = colorResource(R.color.priceColor),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.W400,
-                    fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.1 * scale
+                    fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.1
                 )
-                Spacer(modifier = Modifier.height(14.dp * scale))
+                Spacer(modifier = Modifier.height(14.dp))
                 Box(
                     modifier = Modifier
-                        .fillMaxSize(scale),
+                        .fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxHeight(scale)
-                            .fillMaxWidth(0.85f * scale)
+                            .fillMaxHeight()
+                            .fillMaxWidth(0.85f )
                             .border(
                                 width = 0.7.dp,
                                 color = Color.Black,
                                 shape = MaterialTheme.shapes.large
                             )
-                            .padding(horizontal = 4.dp * scale),
+                            .padding(horizontal = 4.dp),
                         horizontalArrangement = Arrangement.Absolute.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -120,9 +115,9 @@ fun CartDishCard(
                         }
                         Text(
                             text = "${itemOfFood.quantity}",
-                            color = colorResource(R.color.mainTextColor),
+                            color = MaterialTheme.colorScheme.onBackground,
                             fontWeight = FontWeight.W400,
-                            fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.1 * scale
+                            fontSize = MaterialTheme.typography.titleMedium.fontSize * 1.1
                         )
                         IconButton(
                             onClick = {
@@ -137,7 +132,6 @@ fun CartDishCard(
                     }
                 }
             }
-
         }
     }
 }

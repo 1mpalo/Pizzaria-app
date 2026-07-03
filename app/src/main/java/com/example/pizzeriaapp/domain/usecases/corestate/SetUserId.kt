@@ -1,6 +1,7 @@
 package com.example.pizzeriaapp.domain.usecases.corestate
 
 import com.example.pizzeriaapp.domain.repository.LocalDataStoreRepository
+import com.example.pizzeriaapp.domain.repository.setValue
 import com.example.pizzeriaapp.util.Constants.USER_ID
 
 class SetUserId(
@@ -8,10 +9,7 @@ class SetUserId(
 ) {
 
     suspend operator fun invoke(userId: String) {
-        dataStoreRepository.setString(
-            key = USER_ID,
-            value = userId
-        )
+        dataStoreRepository.setValue(USER_ID, userId)
     }
 
 

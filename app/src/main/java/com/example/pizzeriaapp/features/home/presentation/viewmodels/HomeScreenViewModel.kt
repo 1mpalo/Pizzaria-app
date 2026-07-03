@@ -1,33 +1,28 @@
 package com.example.pizzeriaapp.features.home.presentation.viewmodels
 
-import android.app.Activity
-import android.util.Log
-import androidx.compose.runtime.asIntState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.app.ActivityCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pizzeriaapp.data.remote.api.BackendApi
-import com.example.pizzeriaapp.data.remote.dto.SendSmsDto
 import com.example.pizzeriaapp.data.remote.dto.VerifySmsDto
-import com.example.pizzeriaapp.domain.repository.FirestoreRepository
 import com.example.pizzeriaapp.domain.usecases.corestate.CoreStateUseCases
 import com.example.pizzeriaapp.domain.usecases.firebase.FirebaseUseCases
 import com.example.pizzeriaapp.domain.usecases.firestore.FirestoreUseCases
+import com.example.pizzeriaapp.domain.usecases.home.HomeUseCases
+import com.example.pizzeriaapp.features.common.UiEffect
 import com.example.pizzeriaapp.features.home.HomeScreenEvents
+import com.example.pizzeriaapp.features.home.domain.HomeScreenState
 import com.example.pizzeriaapp.features.home.domain.OrderState
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.navigation.Screen
-import com.example.pizzeriaapp.util.Constants.OWNER_UID
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -36,277 +31,258 @@ class HomeScreenViewModel @Inject constructor(
     private val firestoreUseCases: FirestoreUseCases,
     private val firebaseUseCases: FirebaseUseCases,
     private val coreStateUseCases: CoreStateUseCases,
+    private val homeUseCases: HomeUseCases,
     private val api: BackendApi
 ) : ViewModel() {
 
-    private var _cartDishes = mutableStateListOf<ItemOfFood>()
-    val cartDishes = _cartDishes
 
-    private var _finalPrice = mutableIntStateOf(0)
-    val finalPrice = _finalPrice.asIntState()
+    private val _homeState = MutableStateFlow(HomeScreenState())
+    val homeState = _homeState.asStateFlow()
 
-    private var _toastFlow = MutableSharedFlow<String>()
-    val toastFlow = _toastFlow.asSharedFlow()
-
-    private var _infoFlow = MutableSharedFlow<Boolean>(replay = 1)
-    val infoFlow = _infoFlow.asSharedFlow()
-
-    private var _orderState = MutableStateFlow(OrderState())
-    var orderState = _orderState.asStateFlow()
-
-    private var _smsCode = MutableStateFlow("")
-    val smsCode = _smsCode.asStateFlow()
-
-    private var _isPhoneNumberVerified = MutableStateFlow(false)
-    val isPhoneNumberVerified = _isPhoneNumberVerified.asStateFlow()
+    private val _effectFlow = MutableSharedFlow<UiEffect>()
+    val effectFlow = _effectFlow.asSharedFlow()
 
     private lateinit var uid: String
 
     init {
         viewModelScope.launch {
             uid = firebaseUseCases.getUsersUid()
-            Log.d("isPhoneNumberVerified", "reached")
+
             val result = firestoreUseCases.getPhoneNumberVerificationState(uid)
-            if (result.isSuccess) result.getOrNull()
-                ?.let { _isPhoneNumberVerified.value = it }
+            val isVerified = result.getOrNull() ?: false
 
-            if (isPhoneNumberVerified.value) {
-                val adress = coreStateUseCases.getAdress().first()
-                val phoneNumber = firestoreUseCases.getPhoneNumber(uid).getOrNull()
-                val name = coreStateUseCases.getName().first()
+            _homeState.update { it.copy(isPhoneNumberVerified = isVerified)}
 
-                onOrderNameChange(name)
-                onOrderPhoneNumberChange(phoneNumber!!)
-                onOrderAdressChange(adress)
+            if (isVerified) {
+                val adressDeferred = async { coreStateUseCases.getAdress().first() }
+                val nameDeferred = async { coreStateUseCases.getName().first() }
+                val phoneDeferred = async { firestoreUseCases.getPhoneNumber(uid).getOrNull() ?: "" }
+
+                val adress = adressDeferred.await()
+                val name = nameDeferred.await()
+                val phoneNumber = phoneDeferred.await()
+
+                _homeState.update { currentState ->
+                    currentState.copy(
+                        orderState = currentState.orderState.copy(
+                            name = name,
+                            phoneNumber = phoneNumber,
+                            adress = adress
+                        )
+                    )
+                }
             }
         }
     }
 
-    fun onEvent(event: HomeScreenEvents, backStack: SnapshotStateList<Screen>) {
+    fun onEvent(event: HomeScreenEvents) {
         when (event) {
             is HomeScreenEvents.OnLogOutClicked -> {
                 firebaseUseCases.logOut()
-                backStack.clear()
-                backStack.add(Screen.WelcomingScreen)
+                viewModelScope.launch {
+                    _effectFlow.emit(UiEffect.NavigateTo(Screen.WelcomingScreen))
+                }
             }
-            is HomeScreenEvents.OnAddToCartClicked -> {
-                onAddToCartClicked(event.dish)
+            is HomeScreenEvents.OnAddToCartClicked -> onAddToCartClicked(event.dish)
+            is HomeScreenEvents.OnCartAddClicked -> onCartAddClicked(event.cartDish)
+            is HomeScreenEvents.OnCartRemoveClicked -> onCartRemoveClicked(event.cartDish)
+            is HomeScreenEvents.OnOrderNameChanged -> onOrderNameChange(event.name)
+            is HomeScreenEvents.OnOrderPhoneNumberChanged -> onOrderPhoneNumberChange(event.phoneNumber)
+            is HomeScreenEvents.OnOrderAdressChanged -> onOrderAdressChange(event.adress)
+            is HomeScreenEvents.OnOrderClicked -> onOrderClicked()
+            is HomeScreenEvents.OnSmsCodeChanged -> onSmsCodeChanged(event.code)
+            is HomeScreenEvents.OnConfirmSmsCodeClicked -> onConfirmSmsCodeClicked()
+            is HomeScreenEvents.OnFloatingActionButtonClicked -> {
+                viewModelScope.launch {
+                    if(homeState.value.cartDishes.isEmpty()) _effectFlow.emit(UiEffect.ShowToast("Корзина пуста"))
+                    else _homeState.update { it.copy(isCartOverlayVisible = true) }
+                }
             }
-
-            is HomeScreenEvents.OnCartAddClicked -> {
-                onCartAddClicked(event.cartDish)
+            is HomeScreenEvents.OnContinueOrderClicked -> {
+                _homeState.update { it.copy(isCheckOutBottomSheetVisible = true) }
             }
-
-            is HomeScreenEvents.OnCartRemoveClicked -> {
-                onCartRemoveClicked(event.cartDish)
+            is HomeScreenEvents.OnDismissCartOverlay -> {
+                _homeState.update { it.copy(isCartOverlayVisible = false) }
             }
-
-            is HomeScreenEvents.OnOrderNameChanged -> {
-                onOrderNameChange(event.name)
-            }
-
-            is HomeScreenEvents.OnOrderPhoneNumberChanged -> {
-                onOrderPhoneNumberChange(event.phoneNumber)
-            }
-
-            is HomeScreenEvents.OnOrderAdressChanged -> {
-                onOrderAdressChange(event.adress)
-            }
-
-            is HomeScreenEvents.OnOrderClicked -> {
-                onOrderClicked(
-                    name = event.order.name,
-                    phoneNumber = event.order.phoneNumber,
-                    adress = event.order.adress,
-                    activity = event.activity
-                )
-            }
-
-            is HomeScreenEvents.OnSmsCodeChanged -> {
-                Log.d("defaultable tag", "reached")
-                onSmsCodeChanged(event.code)
-            }
-
-            is HomeScreenEvents.OnConfirmSmsCodeClicked -> {
-                onConfirmSmsCodeClicked(event.phoneNumber, event.code)
+            is HomeScreenEvents.OnDismissCheckOutBottomSheet -> {
+                _homeState.update { it.copy(isCheckOutBottomSheetVisible = false) }
             }
         }
     }
 
-    private fun calculateFinalPrice(dishes: List<ItemOfFood>): Int {
-        return dishes.sumOf { it.price * it.quantity }
-    }
 
     private fun onAddToCartClicked(dish: ItemOfFood) {
-        if (_cartDishes.contains(dish)) {
-            onCartAddClicked(dish)
+        val currentCart = _homeState.value.cartDishes
+        val existingDish = currentCart.find { it.name == dish.name }
+
+        if (existingDish != null) {
+            onCartAddClicked(existingDish)
         } else {
-            _cartDishes.add(dish)
+            val updatedCart = currentCart + dish.copy(quantity = 1)
+
+            _homeState.update { it.copy(cartDishes = updatedCart) }
+
             viewModelScope.launch {
-                _toastFlow.emit("Добавлено в корзину")
+                _effectFlow.emit(UiEffect.ShowToast("Добавлено в корзину"))
             }
         }
-        _finalPrice.intValue = calculateFinalPrice(_cartDishes)
     }
 
     private fun onCartRemoveClicked(dish: ItemOfFood) {
-        if (dish.quantity == 1) {
-            _cartDishes.remove(dish)
-        } else {
-            val index = _cartDishes.indexOf(dish)
-            _cartDishes[index] = dish.copy(quantity = (dish.quantity - 1))
+        _homeState.update { currentState ->
+            val updatedCart = if(dish.quantity == 1) {
+                currentState.cartDishes.filter { it.name != dish.name }
+            } else {
+                currentState.cartDishes.map { item ->
+                    if(item.name == dish.name) {
+                        item.copy(quantity = item.quantity - 1)
+                    } else {
+                        item
+                    }
+                }
+            }
+            currentState.copy(cartDishes = updatedCart)
         }
-        _finalPrice.intValue = calculateFinalPrice(_cartDishes)
     }
 
     private fun onCartAddClicked(dish: ItemOfFood) {
-        val index = _cartDishes.indexOf(dish)
-        _cartDishes[index] = dish.copy(quantity = (dish.quantity + 1))
-        _finalPrice.intValue = calculateFinalPrice(_cartDishes)
+        _homeState.update { currentState ->
+            val updatedCart = currentState.cartDishes.map { item ->
+                if(item.name == dish.name){
+                    item.copy(quantity = item.quantity + 1)
+                } else {
+                    item
+                }
+            }
+            currentState.copy(cartDishes = updatedCart)
+        }
     }
 
     private fun onOrderNameChange(name: String) {
-        _orderState.value = _orderState.value.copy(name = name)
+        _homeState.update { currentState ->
+            currentState.copy(orderState = currentState.orderState.copy(name = name))
+        }
     }
 
     private fun onOrderPhoneNumberChange(phoneNumber: String) {
-        _orderState.value = _orderState.value.copy(phoneNumber = phoneNumber)
+        _homeState.update { currentState ->
+            currentState.copy(orderState = currentState.orderState.copy(phoneNumber = phoneNumber))
+        }
     }
 
     private fun onOrderAdressChange(adress: String) {
-        _orderState.value = _orderState.value.copy(adress = adress)
+        _homeState.update { currentState ->
+            currentState.copy(orderState = currentState.orderState.copy(adress = adress))
+        }
     }
 
     private fun onSmsCodeChanged(code: String) {
-        Log.d("defaultable tag", "reached")
-        _smsCode.value = code
+        _homeState.update { currentState ->
+            currentState.copy(smsCode = code)
+        }
     }
 
-    private fun onOrderClicked(
-        name: String,
-        phoneNumber: String,
-        adress: String,
-        activity: Activity
-    ) {
-        Log.d("defaultable tag", "reached")
-        viewModelScope.launch {
+    private fun onOrderClicked() {
+        val currentState = _homeState.value
+        val orderData = currentState.orderState
 
-            val validationResult = validateOrder(
-                name = name,
-                phoneNumber = phoneNumber,
-                adress = adress,
-                activity = activity
+        viewModelScope.launch {
+            _homeState.update { it.copy(isLoading = true) }
+
+            val isOrderValid = validateInput(orderData.name, orderData.phoneNumber, orderData.adress)
+
+            if (!isOrderValid) {
+                _homeState.update { it.copy(isLoading = false) }
+                return@launch
+            }
+
+            if(!_homeState.value.isPhoneNumberVerified) {
+                sendVerificationSms(orderData.phoneNumber)
+                _homeState.update { it.copy(isLoading = false) }
+                return@launch
+            }
+
+            val order = com.example.pizzeriaapp.features.owner_home.domain.OrderState(
+                name = orderData.name,
+                userUid = uid,
+                phoneNumber = orderData.phoneNumber,
+                adress = orderData.adress,
+                price = currentState.finalPrice,
+                dishes = currentState.cartDishes
             )
 
-            if (validationResult == true) {
-                val order = com.example.pizzeriaapp.features.owner_home.domain.OrderState(
-                    name = name,
-                    userUid = uid,
-                    phoneNumber = phoneNumber,
-                    adress = adress,
-                    price = finalPrice.intValue,
-                    dishes = cartDishes
-                )
 
-                val result = firestoreUseCases.createOrder(order)
-                errorHandling(result)
-            }
+            firestoreUseCases.createOrder(order).fold(
+                onSuccess = {
+                    _effectFlow.emit(UiEffect.ShowToast("Заказ успешно оформлен!"))
+                    saveLastCredentials()
+                    clearAllFields()
+                },
+                onFailure = { exception ->
+                    val errorMessage = exception.localizedMessage ?: "Не удалось создать заказ"
+                    _effectFlow.emit(UiEffect.ShowToast("Ошибка: $errorMessage"))
+                    _homeState.update { it.copy(isLoading = false) }
+                }
+            )
         }
     }
 
-    private suspend fun validateOrder(
-        name: String,
-        phoneNumber: String,
-        adress: String,
-        activity: Activity
-    ): Boolean {
-
-        val numberPart = phoneNumber.removePrefix("+373")
-
-        if (phoneNumber.startsWith("+373") &&
-            numberPart.length == 8 &&
-            numberPart.all { it.isDigit() } &&
-            name.isNotEmpty() &&
-            adress.isNotEmpty()
-        ) {
-            Log.d("isPhoneNumberVerified", "{${isPhoneNumberVerified.value}}")
-            return if (!isPhoneNumberVerified.value) {
-                _infoFlow.emit(true)//DEFINITELY NOT HERE
-                val result = api.sendSms(
-                    phoneNumber = SendSmsDto(
-                        phoneNumber = phoneNumber
-                    )
-                )
-
-                if (result.code().toString().first() == '2') {
-                    _toastFlow.emit("СМС с подтверждением было отправлено")
-                    //or here
-                    //think about it
-                } else {
-                    _toastFlow.emit(result.message())
-                }
-
-                //PUT IT HERE _infoFlow.emit(true) HERE !!!!!!!!!!!
-                //DO YOU SEE IT
-                //PUT THAT FUCKING LINE HERE
-                Log.d("info flow", "$infoFlow")
+    private suspend fun validateInput(name: String, phoneNumber: String, adress: String): Boolean {
+        return homeUseCases.validateOrderInput(name, phoneNumber, adress).fold(
+            onSuccess = { true },
+            onFailure = { exception ->
+                val errorMessage = exception.message ?: "Ошибка валидации"
+                _effectFlow.emit(UiEffect.ShowToast(errorMessage))
                 false
-            } else {
-                true
             }
-
-        } else {
-            _infoFlow.emit(false)
-            _toastFlow.emit("Заполните поля и номер в формате +373XXXXXXXX без пробелов.")
-            return false
-        }
+        )
     }
 
-
-    private suspend fun errorHandling(result: Result<String>) {
-        when {
-            result.isSuccess -> {
-                _toastFlow.emit("Заказ был успешно отправлен")
-                val tokenRes = firestoreUseCases.getFcmToken(OWNER_UID)
-                tokenRes.getOrNull()?.let { token ->
-                    firestoreUseCases.sendNotification(
-                        token = token,
-                        title = "Новый заказ",
-                        body = ""
-                    )
-                }
-                saveLastCredentials()
-                clearAllFields()
+    private suspend fun sendVerificationSms(phoneNumber: String) {
+        homeUseCases.sendSms(phoneNumber).fold(
+            onSuccess = {
+                _effectFlow.emit(UiEffect.ShowToast("СМС с подтверждением было отправлено"))
+                _homeState.update { it.copy(isSmsFieldVisible = true) }
+            },
+            onFailure = { exception ->
+                val errorMessage = exception.message ?: "Не удалось отправить СМС"
+                _effectFlow.emit(UiEffect.ShowToast("Ошибка: $errorMessage"))
             }
-
-            result.isFailure -> {
-                val error = result.exceptionOrNull()
-                _toastFlow.emit("${error?.message}")
-            }
-        }
+        )
     }
 
-    private fun onConfirmSmsCodeClicked(phoneNumber: String, code: String) {
+    private fun onConfirmSmsCodeClicked() {
         viewModelScope.launch {
             val result = api.verifySms(
                 body = VerifySmsDto(
-                    phoneNumber = phoneNumber,
-                    code = code
+                    phoneNumber = homeState.value.orderState.phoneNumber,
+                    code = homeState.value.smsCode
                 )
             )
         }
+        //TODO()
     }
 
     private fun clearAllFields() {
-        _cartDishes.clear()
-        _finalPrice.intValue = 0
-        _orderState.value = OrderState()
+       _homeState.update { currentState ->
+           currentState.copy(
+               cartDishes = emptyList(),
+               orderState = OrderState(),
+               smsCode = "",
+               isLoading = false,
+               isSmsFieldVisible = false,
+               isCheckOutBottomSheetVisible = false,
+               isCartOverlayVisible = false
+           )
+       }
     }
 
     private suspend fun saveLastCredentials() {
-        coreStateUseCases.setName(name = orderState.value.name)
-        coreStateUseCases.setAdress(adress = orderState.value.adress)
-        firestoreUseCases.updatePhoneNumber(uid = uid, phoneNumber = orderState.value.phoneNumber)
+        val orderData = _homeState.value.orderState
+
+        coreStateUseCases.setName(name = orderData.name)
+        coreStateUseCases.setAdress(adress = orderData.adress)
+        firestoreUseCases.updatePhoneNumber(uid = uid, phoneNumber = orderData.phoneNumber)
     }
 
 }

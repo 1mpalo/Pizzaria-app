@@ -1,11 +1,8 @@
 package com.example.pizzeriaapp.features.home.presentation.common
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,14 +17,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.pizzeriaapp.R
-import com.example.pizzeriaapp.features.common.asPainter
 import com.example.pizzeriaapp.features.home.domain.ItemOfFood
 import com.example.pizzeriaapp.features.ui.theme.PizzeriaAppTheme
 
@@ -37,65 +34,56 @@ fun FoodCard(
     onClick: (ItemOfFood) -> Unit
 ) {
     Card(
+        onClick = { onClick(itemOfFood) },
         modifier = Modifier
             .fillMaxWidth(0.9f)
-            .height(110.dp)
-            .clickable { onClick(itemOfFood) },
+            .height(110.dp),
         shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(14.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = colorResource(R.color.white)
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 8.dp)
-                .background(colorResource(R.color.white)),
+                .padding(start = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
+            AsyncImage(
                 modifier = Modifier
                     .fillMaxHeight(0.8f)
                     .fillMaxWidth(0.4f)
                     .clip(MaterialTheme.shapes.extraLarge),
-                painter = itemOfFood.painter.asPainter(),
+                model = itemOfFood.imageRes,
                 contentDescription = null,
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.ic_launcher_foreground)
             )
-            Column (
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.65f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = itemOfFood.name,
-                        color = colorResource(R.color.mainTextColor),
-                        fontWeight = FontWeight.W500,
-                        fontSize = 20.sp,
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.65f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "${itemOfFood.price} MDL",
-                        color = colorResource(R.color.priceColor),
-                        fontWeight = FontWeight.W400,
-                        fontSize = MaterialTheme.typography.bodyLarge.fontSize,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = itemOfFood.name,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.W500,
+                    fontSize = 20.sp,
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "${itemOfFood.price} MDL",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.W400,
+                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
